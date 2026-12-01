@@ -21,11 +21,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout deployment overrides
+        uses: actions/checkout@v4
       - name: Download site bundle
         run: |
           mkdir public
           curl -fL https://github.com/zapashubuy/zapashubuy.github.io/releases/latest/download/ZapasHub_GitHubPages.zip -o /tmp/zapashub.zip
           unzip -q /tmp/zapashub.zip -d public
+      - name: Apply administrator fix
+        run: cp admin.js public/admin.js
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
