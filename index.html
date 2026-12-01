@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="ZapasHub: calzado urbano para adultos y ni�os. Consultas por WhatsApp, Instagram y Facebook.">
+  <title>ZapasHub | Calzado urbano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.9">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#inicio" class="logo" aria-label="ZapasHub inicio">ZapasHub<span class="logo-dot">.</span></a>
+    <nav aria-label="Principal">
+      <a href="#destacados">Destacados</a>
+      <a href="#mujeres">Mujeres</a>
+      <a href="#adultos">Adultos</a>
+      <a href="#ninos">Ni�os</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#mi-seleccion" id="selectionNav" hidden>Mi selecci&oacute;n <span id="selectionCount">0</span></a>
+    </nav>
+    <a class="admin-link" href="admin.html">Administrar</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <span class="eyebrow">ZAPASHUB � URUGUAY</span>
+        <h1>Tu pr�ximo par est� ac�.</h1>
+        <p>Modelos urbanos para adultos y ni�os. Eleg� el que te gusta y consultanos talle y disponibilidad por WhatsApp o Instagram.</p>
+        <div class="hero-actions">
+          <a href="#mujeres" class="btn btn-light">Ver mujeres</a>
+          <a href="#adultos" class="btn btn-ghost">Ver adultos</a>
+          <a href="#ninos" class="btn btn-ghost">Ver secci�n ni�os</a>
+        </div>
+      </div>
+      <div class="hero-mark" aria-hidden="true">ZH</div>
+    </section>
+
+    <div class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Cargando el catalogo actualizado...</div>
+
+    <section class="catalog featured-section" id="destacados">
+      <div class="section-head section-head-stacked">
+        <div>
+          <span class="eyebrow dark-eyebrow">SELECCION ZAPASHUB</span>
+          <h2>Urbanas destacadas</h2>
+          <p class="section-note">Una selecci�n de modelos urbanos. Consult� por talles y disponibilidad.</p>
+        </div>
+      </div>
+      <div class="grid" id="featuredGrid"></div>
+      <p class="empty-state" id="featuredEmpty" hidden>Estamos preparando los modelos destacados. Consultanos por mensaje.</p>
+    </section>
+
+
+    <section class="store-search" aria-label="Buscar calzado">
+      <div class="store-search-inner">
+        <label for="productSearch">Busc� por modelo o marca</label>
+        <div class="store-search-control">
+          <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span>
+          <input id="productSearch" type="search" placeholder="Ej.: Nike Air Force, Adidas." autocomplete="off" aria-controls="searchResults">
+          <button id="clearProductSearch" type="button" aria-label="Limpiar b�squeda" hidden>x</button>
+        </div>
+        <p id="searchStatus" class="search-status" aria-live="polite" hidden></p>
+        <div class="store-quick-filters" id="storeQuickFilters" role="group" aria-label="Filtrar cat�logo">
+          <button class="chip featured-filter active" type="button" data-view="featured" aria-pressed="true">? Destacados</button>
+          <button class="chip" type="button" data-view="all" aria-pressed="false">Todos</button>
+          <span class="filter-group-label">Adultos</span>
+          <button class="chip" type="button" data-view="men" aria-pressed="false">Hombres</button>
+          <button class="chip" type="button" data-view="women" aria-pressed="false">Mujeres</button>
+          <button class="chip" type="button" data-view="kids" aria-pressed="false">Ni�os</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog search-results" id="searchResults" hidden aria-labelledby="searchResultsTitle">
+      <div class="section-head section-head-stacked">
+        <div>
+          <span class="eyebrow dark-eyebrow">CATALOGO ZAPASHUB</span>
+          <h2 id="searchResultsTitle">Resultados de b�squeda</h2>
+        </div>
+      </div>
+      <div class="grid" id="searchGrid"></div>
+      <p class="empty-state" id="searchEmpty" hidden>No encontramos modelos con esa b�squeda. Prob� con otra marca o nombre.</p>
+    </section>
+
+    <section class="promo-banner" id="promoBanner" hidden aria-live="polite">
+      <span class="promo-spark" aria-hidden="true">?</span>
+      <div><span class="promo-kicker">OFERTA ZAPASHUB</span><h2 id="promoTitle"></h2><p id="promoText"></p></div>
+      <span class="promo-spark" aria-hidden="true">?</span>
+    </section>
+
+    <section class="catalog women-section" id="mujeres">
+      <div class="section-head section-head-stacked">
+        <div><span class="eyebrow dark-eyebrow">ZAPASHUB MUJERES</span><h2>Mujeres</h2>
+          <p class="section-note">Zapatillas, sandalias y otros modelos para mujer. Consult� talle y disponibilidad.</p></div>
+      </div>
+      <div class="grid" id="womenGrid"></div>
+      <p class="empty-state" id="womenEmpty" hidden>Pronto agregaremos modelos para mujeres. Consultanos por redes.</p>
+    </section>
+
+    <section class="catalog adult-section" id="adultos">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow dark-eyebrow">CATALOGO ZAPASHUB</span>
+          <h2>Hombres</h2>
+          <p class="section-note">Modelos para hombre y unisex. Consult� disponibilidad del talle.</p>
+        </div>
+      </div>
+      <div class="grid" id="adultGrid"></div>
+      <p class="empty-state" id="adultEmpty" hidden>No hay modelos publicados en este filtro. Consultanos por redes.</p>
+    </section>
+
+    <section class="catalog kids-section" id="ninos">
+      <div class="section-head section-head-stacked">
+        <div>
+          <span class="eyebrow dark-eyebrow">UNA SECCION PARA LOS MAS CHICOS</span>
+          <h2>Ni�os</h2>
+          <p class="section-note">Consultanos por el modelo y el talle disponible.</p>
+        </div>
+      </div>
+      <div class="grid" id="kidsGrid"></div>
+      <p class="empty-state" id="kidsEmpty" hidden>Pronto agregaremos modelos para ni�os. Escribinos para consultar.</p>
+    </section>
+
+    <section class="catalog selection-section" id="mi-seleccion" hidden>
+      <div class="section-head section-head-stacked">
+        <div>
+          <span class="eyebrow dark-eyebrow">TUS FAVORITOS</span>
+          <h2>Mi selecci&oacute;n</h2>
+          <p class="section-note">Guard&aacute; modelos para compararlos. Toc&aacute; una foto para ampliarla y recorrer las dem&aacute;s.</p>
+        </div>
+      </div>
+      <div class="grid" id="selectionGrid"></div>
+    </section>
+
+    <section class="steps" id="como-comprar">
+      <div class="steps-inner">
+        <span class="eyebrow dark-eyebrow">FACIL Y DIRECTO</span>
+        <h2>�C�mo comprar?</h2>
+        <ol>
+          <li><strong>Eleg� el modelo.</strong><span>Explor� las secciones de adultos y ni�os.</span></li>
+          <li><strong>Consultanos.</strong><span>Mandanos el modelo, el talle que busc�s y tu pregunta.</span></li>
+          <li><strong>Coordinamos contigo.</strong><span>Confirmamos disponibilidad, pago y env�o por mensaje.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="payment-section" id="paymentSection" hidden>
+      <span class="eyebrow dark-eyebrow">FORMAS DE PAGO</span>
+      <div class="payment-list" id="paymentList"></div>
+    </section>
+  </main>
+
+  <footer id="contacto">
+    <div class="footer-brand">
+      <a href="#inicio" class="logo">ZapasHub<span class="logo-dot">.</span></a>
+      <p>Calzado urbano. Consultas y pedidos por nuestras redes.</p>
+    </div>
+    <div class="footer-links" aria-label="Redes sociales">
+      <a href="https://wa.me/59891049180" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.instagram.com/zapashub.uy/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.facebook.com/profile.php?id=61596710272960" target="_blank" rel="noopener">Facebook</a>
+    </div>
+    <small>c <span id="year"></span> ZapasHub</small>
+    <a class="footer-admin" href="admin.html">Modo administrador</a>
+  </footer>
+
+  <div class="modal" id="productModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close modal-close" id="closeModal" type="button" aria-label="Cerrar">x</button>
+      <div class="modal-gallery">
+        <button class="gallery-arrow gallery-prev" id="galleryPrev" type="button" aria-label="Foto anterior"><</button>
+        <img id="modalImage" alt="">
+        <button class="gallery-arrow gallery-next" id="galleryNext" type="button" aria-label="Foto siguiente">></button>
+        <span class="gallery-count" id="galleryCount"></span>
+      </div>
+      <div class="modal-info">
+        <span class="brand" id="modalBrand"></span>
+        <h2 id="modalTitle"></h2>
+        <span class="price" id="modalPrice"></span>
+        <p class="modal-label" id="modalSizesLabel"></p>
+        <label class="field-label" for="modalSize">Talle que busc�s (opcional)</label>
+        <input id="modalSize" type="text" inputmode="numeric" placeholder="Ej.: 40">
+        <div id="modalColorBlock" hidden>
+          <p class="field-label">Colores y fotos</p>
+          <div class="swatches" id="modalColors"></div>
+        </div>
+        <label class="field-label" for="modalQuestion">Tu pregunta (opcional)</label>
+        <textarea id="modalQuestion" rows="3" placeholder="Escrib� tu consulta"></textarea>
+        <div class="modal-actions">
+          <button class="btn btn-outline" id="saveSelection" type="button" aria-pressed="false">Agregar a Mi selecci&oacute;n</button>
+          <button class="btn btn-outline" id="shareProduct" type="button">Compartir producto</button>
+          <button class="btn btn-solid" id="askWhatsApp" type="button">Consultar por WhatsApp</button>
+          <a class="btn btn-ig" href="https://www.instagram.com/zapashub.uy/" target="_blank" rel="noopener">Consultar por Instagram</a>
+        </div>
+        <small class="contact-hint">Confirmamos por mensaje el talle y la disponibilidad.</small>
+      </div>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud-config.js?v=1.8"></script>
+  <script src="cloud.js?v=1.8"></script>
+  <script src="catalogo.js"></script>
+  <script src="script.js?v=1.9"></script>
+</body>
+</html>
+
+

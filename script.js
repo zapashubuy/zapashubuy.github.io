@@ -1,0 +1,384 @@
+(() => {
+  "use strict";
+  const WHATSAPP = "59891049180";
+  const CATALOG_KEY = "zapashub-catalogo-v1";
+  const SELECTION_KEY = "zapashub-selection-v1";
+  const SETTINGS_KEY = "zapashub-settings-v1";
+  const $ = (selector) => document.querySelector(selector);
+  function setCatalogLoadingMessage(message, hidden = false) {
+    const status = $("#catalogLoadStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = hidden;
+  }
+  let catalog = [];
+  let currentProduct = null;
+  let currentImage = 0;
+  let selection = loadSelection();
+  let settings = window.ZAPASHUB_SETTINGS || {};
+  let searchTerm = "";
+  let browseMode = "featured";
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+  function loadSelection() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SELECTION_KEY) || "[]");
+      return new Set(Array.isArray(saved) ? saved.map(String) : []);
+    } catch { return new Set(); }
+  }
+  function loadSettings() {
+    const defaults = window.ZAPASHUB_SETTINGS || {};
+    return {
+      promoEnabled: defaults.promoEnabled ?? false,
+      promoTitle: defaults.promoTitle ?? "",
+      promoText: defaults.promoText ?? "",
+      paymentMethods: Array.isArray(defaults.paymentMethods) ? defaults.paymentMethods : []
+    };
+  }
+  function renderSettings() {
+    const banner = $("#promoBanner");
+    const title = String(settings.promoTitle || "").trim();
+    const text = String(settings.promoText || "").trim();
+    banner.hidden = !settings.promoEnabled || !(title || text);
+    $("#promoTitle").textContent = title;
+    $("#promoText").textContent = text;
+    const methods = settings.paymentMethods.map((method) => String(method).trim()).filter(Boolean);
+    $("#paymentSection").hidden = methods.length === 0;
+    $("#paymentList").innerHTML = methods.map((method) => {
+      const icon = /visa|mastercard|oca|tarjeta|cr[e�]dito|d[e�]bito/i.test(method) ? "??" :
+        /transfer|banco/i.test(method) ? "??" : /mercado|billetera|wallet/i.test(method) ? "??" :
+          /efectivo/i.test(method) ? "??" : "�";
+      return '<span class="payment-option"><span aria-hidden="true">' + icon + '</span>' + escapeHtml(method) + '</span>';
+    }).join("");
+  }
+  function productLink(product) {
+    const url = new URL(location.href);
+    url.hash = "producto-" + encodeURIComponent(product.id);
+    return url.href;
+  }
+  function updateSelectionButton() {
+    const button = $("#saveSelection");
+    if (!button || !currentProduct) return;
+    const selected = selection.has(String(currentProduct.id));
+    button.textContent = selected ? "Quitar de Mi selecci�n" : "Agregar a Mi selecci�n";
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  function renderSelection() {
+    const products = [...selection].map((id) => catalog.find((product) => String(product.id) === id)).filter(Boolean);
+    const section = $("#mi-seleccion");
+    const nav = $("#selectionNav");
+    section.hidden = products.length === 0;
+    nav.hidden = products.length === 0;
+    $("#selectionCount").textContent = String(products.length);
+    $("#selectionGrid").innerHTML = products.map((product) => {
+      const first = imagesOf(product)[0];
+      const photo = first
+        ? '<img src="' + escapeHtml(first.src) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">'
+        : '<span class="selection-no-photo">Foto pendiente</span>';
+      return '<article class="card selection-card" id="seleccion-' + escapeHtml(product.id) + '">' +
+        '<button class="card-img" type="button" data-open="' + escapeHtml(product.id) + '" aria-label="Ampliar fotos de ' + escapeHtml(product.name) + '">' +
+        photo + (imagesOf(product).length > 1 ? '<span class="photo-count">' + imagesOf(product).length + ' fotos</span>' : "") + '</button>' +
+        '<div class="card-body"><span class="brand">' + escapeHtml(product.brand || "ZapasHub") + '</span>' +
+        '<h3 class="name">' + escapeHtml(product.name) + '</h3><span class="price">' + escapeHtml(productPrice(product)) + '</span>' +
+        '<div class="selection-actions"><button class="add" type="button" data-open="' + escapeHtml(product.id) + '">Ver fotos y consultar</button>' +
+        '<button class="remove-selection" type="button" data-remove-selection="' + escapeHtml(product.id) + '">Quitar</button>' +
+        '<button class="share-selection" type="button" data-share="' + escapeHtml(product.id) + '">Compartir</button></div></div></article>';
+    }).join("");
+  }
+  function saveSelection() {
+    try { localStorage.setItem(SELECTION_KEY, JSON.stringify([...selection])); }
+    catch { alert("No se pudo guardar Mi selecci�n en este navegador."); }
+    renderSelection();
+    updateSelectionButton();
+  }
+  async function shareProduct(product) {
+    if (!product) return;
+    const url = productLink(product);
+    const data = { title: "ZapasHub | " + product.name, text: "Mir� este modelo de ZapasHub: " + product.name, url };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+        alert("Enlace del producto copiado. Ya pod�s compartirlo.");
+        return;
+      }
+    } catch (error) { if (error && error.name === "AbortError") return; }
+    window.prompt("Copi� este enlace para compartir el producto:", url);
+  }
+  function imagesOf(product) {
+    return Array.isArray(product.images) ? product.images.filter((image) => image && image.src) : [];
+  }
+  function productPrice(product) {
+    return Number.isFinite(Number(product.price)) && product.price !== null && product.price !== ""
+      ? "$" + Number(product.price).toLocaleString("es-UY") : "Consultar precio";
+  }
+  function cardMarkup(product) {
+    const images = imagesOf(product);
+    const first = images[0];
+    const image = first ? '<img src="' + escapeHtml(first.src) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' : "";
+    const badge = product.category === "kids" ? "Ni�os" : (product.featured ? "Destacada" : "");
+    const sizeText = "Consult� disponibilidad de talles";
+    return '<article class="card" id="producto-' + escapeHtml(product.id) + '">' +
+      '<button class="card-img" type="button" data-open="' + escapeHtml(product.id) + '" aria-label="Ver ' + escapeHtml(product.name) + '">' +
+      image + (badge ? '<span class="badge">' + badge + '</span>' : "") +
+      (images.length > 1 ? '<span class="photo-count">' + images.length + ' fotos</span>' : "") +
+      '</button><div class="card-body"><span class="brand">' + escapeHtml(product.brand || "ZapasHub") + '</span>' +
+      '<h3 class="name">' + escapeHtml(product.name) + '</h3><span class="price">' + escapeHtml(productPrice(product)) + '</span>' +
+      '<p class="card-size">' + sizeText + '</p><div class="card-actions"><button class="add" type="button" data-open="' + escapeHtml(product.id) + '">Ver y consultar</button>' +
+      '<button class="share-selection" type="button" data-share="' + escapeHtml(product.id) + '">Compartir</button></div></div></article>';
+  }
+  function publishedProducts(category) {
+    return catalog.filter((product) => product.published && product.category === category);
+  }
+  function renderFeatured() {
+    const products = catalog.filter((product) => product.published && ["adult", "women"].includes(product.category) && product.featured);
+    $("#featuredGrid").innerHTML = products.map(cardMarkup).join("");
+    $("#featuredEmpty").hidden = products.length > 0;
+  }
+  function renderAdults() {
+    const products = publishedProducts("adult").filter((product) => product.gender !== "mujer").slice().sort((a, b) =>
+      String(a.brand || "").localeCompare(String(b.brand || ""), "es") || String(a.name || "").localeCompare(String(b.name || ""), "es")
+    );
+    $("#adultGrid").innerHTML = products.map(cardMarkup).join("");
+    $("#adultEmpty").hidden = products.length > 0;
+  }
+  function renderWomen() {
+    const products = catalog.filter((product) => product.published &&
+      (product.category === "women" || (product.category === "adult" && product.gender === "mujer"))
+    ).slice().sort((a, b) => String(a.brand || "").localeCompare(String(b.brand || ""), "es") ||
+      String(a.name || "").localeCompare(String(b.name || ""), "es"));
+    $("#womenGrid").innerHTML = products.map(cardMarkup).join("");
+    $("#womenEmpty").hidden = products.length > 0;
+  }
+  function renderKids() {
+    const products = publishedProducts("kids");
+    $("#kidsGrid").innerHTML = products.map(cardMarkup).join("");
+    $("#kidsEmpty").hidden = products.length > 0;
+  }
+  function render() { renderFeatured(); renderWomen(); renderAdults(); renderKids(); }
+
+  function normalizeSearch(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+  function applyBrowseMode() {
+    const showFeatured = browseMode === "featured" || browseMode === "all";
+    $("#destacados").hidden = !showFeatured;
+    $("#mujeres").hidden = !["all", "women"].includes(browseMode);
+    $("#adultos").hidden = !["all", "men"].includes(browseMode);
+    $("#ninos").hidden = !["all", "kids"].includes(browseMode);
+  }
+  function renderSearch() {
+    const active = Boolean(searchTerm);
+    const resultsSection = $("#searchResults");
+    resultsSection.hidden = !active;
+    if (active) {
+      $("#destacados").hidden = true;
+      $("#mujeres").hidden = true;
+      $("#adultos").hidden = true;
+      $("#ninos").hidden = true;
+    } else {
+      applyBrowseMode();
+    }
+    $("#clearProductSearch").hidden = !active;
+    const status = $("#searchStatus");
+    status.hidden = !active;
+    if (!active) {
+      status.textContent = "";
+      return;
+    }
+    const matches = catalog.filter((product) => {
+      if (!product.published) return false;
+      const category = product.category === "kids" ? "ninos ni�os infantil" : product.category === "women" ? "mujeres mujer sandalias" : "adultos";
+      const searchable = normalizeSearch([product.name, product.brand, product.gender, category].join(" "));
+      return searchTerm.split(/\s+/).every((term) => searchable.includes(term));
+    });
+    $("#searchGrid").innerHTML = matches.map(cardMarkup).join("");
+    $("#searchResultsTitle").textContent = matches.length === 1 ? "1 modelo encontrado" : matches.length + " modelos encontrados";
+    $("#searchEmpty").hidden = matches.length > 0;
+    status.textContent = matches.length === 1 ? "Encontramos 1 modelo." : "Encontramos " + matches.length + " modelos.";
+  }
+  $("#productSearch").addEventListener("input", (event) => {
+    searchTerm = normalizeSearch(event.target.value);
+    renderSearch();
+  });
+  $("#clearProductSearch").addEventListener("click", () => {
+    $("#productSearch").value = "";
+    searchTerm = "";
+    renderSearch();
+    $("#productSearch").focus();
+  });
+
+  function selectBrowseMode(mode) {
+    browseMode = mode;
+    const activeChip = $("#storeQuickFilters [data-view=\"" + mode + "\"]");
+    $("#storeQuickFilters").querySelectorAll("[data-view]").forEach((chip) => {
+      const selected = chip === activeChip;
+      chip.classList.toggle("active", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    });
+    renderSearch();
+    if (!searchTerm) {
+      const target = mode === "featured" ? "#destacados" : mode === "all" || mode === "women" ? "#mujeres" : mode === "kids" ? "#ninos" : "#adultos";
+      document.querySelector(target).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  $("#storeQuickFilters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-view]");
+    if (button) selectBrowseMode(button.dataset.view);
+  });
+  document.querySelector(".hero-actions").addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const modes = { "#mujeres": "women", "#adultos": "men", "#ninos": "kids" };
+    if (modes[link.getAttribute("href")]) {
+      event.preventDefault();
+      selectBrowseMode(modes[link.getAttribute("href")]);
+    }
+  });
+  document.querySelector(".topbar nav").addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const modes = { "#destacados": "featured", "#mujeres": "women", "#adultos": "men", "#ninos": "kids" };
+    if (modes[link.getAttribute("href")]) {
+      event.preventDefault();
+      selectBrowseMode(modes[link.getAttribute("href")]);
+    }
+  });
+
+
+  function renderModalImage() {
+    const images = imagesOf(currentProduct);
+    if (!images.length) {
+      $("#modalImage").removeAttribute("src");
+      $("#modalImage").alt = "Imagen pendiente";
+      $("#galleryCount").textContent = "";
+      return;
+    }
+    currentImage = (currentImage + images.length) % images.length;
+    $("#modalImage").src = images[currentImage].src;
+    $("#modalImage").alt = currentProduct.name + (images[currentImage].color ? ", " + images[currentImage].color : "");
+    $("#galleryCount").textContent = images.length > 1 ? (currentImage + 1) + " / " + images.length : "";
+    $("#galleryPrev").hidden = images.length < 2;
+    $("#galleryNext").hidden = images.length < 2;
+  }
+  function openProduct(id) {
+    currentProduct = catalog.find((product) => String(product.id) === String(id));
+    if (!currentProduct) return;
+    currentImage = 0;
+    const images = imagesOf(currentProduct);
+    $("#modalBrand").textContent = currentProduct.brand || "ZapasHub";
+    $("#modalTitle").textContent = currentProduct.name;
+    $("#modalPrice").textContent = productPrice(currentProduct);
+    $("#modalSizesLabel").textContent = "Los talles se informan por modelo. Consult� disponibilidad antes de confirmar.";
+    $("#modalSize").value = "";
+    const colorBlock = $("#modalColorBlock");
+    if (images.length > 1) {
+      colorBlock.hidden = false;
+      $("#modalColors").innerHTML = images.map((image, index) =>
+        '<button type="button" class="swatch ' + (index === 0 ? "active" : "") + '" data-image-index="' + index +
+        '" aria-label="' + escapeHtml(image.color || ("Foto " + (index + 1))) + '" title="' +
+        escapeHtml(image.color || ("Foto " + (index + 1))) + '">' +
+        escapeHtml(image.color || String(index + 1)) + '</button>'
+      ).join("");
+    } else {
+      colorBlock.hidden = true;
+      $("#modalColors").innerHTML = "";
+    }
+    $("#modalQuestion").value = "";
+    renderModalImage();
+    updateSelectionButton();
+    $("#productModal").hidden = false;
+    document.body.classList.add("modal-open");
+    $("#closeModal").focus();
+  }
+  function closeModal() {
+    $("#productModal").hidden = true;
+    document.body.classList.remove("modal-open");
+    currentProduct = null;
+  }
+  document.addEventListener("click", (event) => {
+    const share = event.target.closest("[data-share]");
+    if (share) { event.preventDefault(); event.stopPropagation(); shareProduct(catalog.find((product) => String(product.id) === share.dataset.share)); return; }
+    const remove = event.target.closest("[data-remove-selection]");
+    if (remove) { selection.delete(String(remove.dataset.removeSelection)); saveSelection(); return; }
+    const trigger = event.target.closest("[data-open]");
+    if (trigger) openProduct(trigger.dataset.open);
+    if (event.target.closest("[data-close-modal]")) closeModal();
+  });
+  $("#closeModal").addEventListener("click", closeModal);
+  $("#saveSelection").addEventListener("click", () => {
+    if (!currentProduct) return;
+    const id = String(currentProduct.id);
+    if (selection.has(id)) selection.delete(id); else selection.add(id);
+    saveSelection();
+  });
+  $("#shareProduct").addEventListener("click", () => shareProduct(currentProduct));
+  $("#galleryPrev").addEventListener("click", () => { currentImage--; renderModalImage(); });
+  $("#galleryNext").addEventListener("click", () => { currentImage++; renderModalImage(); });
+  $("#modalColors").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-image-index]");
+    if (!button) return;
+    currentImage = Number(button.dataset.imageIndex);
+    $("#modalColors").querySelectorAll(".swatch").forEach((swatch) => swatch.classList.toggle("active", swatch === button));
+    renderModalImage();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("#productModal").hidden) closeModal();
+    if (!currentProduct || $("#productModal").hidden) return;
+    if (event.key === "ArrowRight") { currentImage++; renderModalImage(); }
+    if (event.key === "ArrowLeft") { currentImage--; renderModalImage(); }
+  });
+  $("#askWhatsApp").addEventListener("click", () => {
+    if (!currentProduct) return;
+    const size = $("#modalSize").value.trim();
+    const question = $("#modalQuestion").value.trim();
+    const directLink = productLink(currentProduct);
+    const text = ["Hola, me interesa " + currentProduct.name + ".", size ? "Busco talle: " + size + "." : "Quiero consultar los talles disponibles.",
+      question ? "Mi pregunta: " + question : "", "Producto: " + directLink].filter(Boolean).join("\n");
+    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+  });
+  $("#year").textContent = new Date().getFullYear();
+  function openFromProductLink() {
+    if (!location.hash.startsWith("#producto-")) return;
+    const targetId = decodeURIComponent(location.hash.slice("#producto-".length));
+    const product = catalog.find((item) => String(item.id) === targetId);
+    if (product) openProduct(targetId);
+    else {
+      const card = document.getElementById("producto-" + targetId);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  async function loadSharedCatalog() {
+    const cloud = window.ZapasHubCloud;
+    if (!cloud || !cloud.configured) {
+      setCatalogLoadingMessage("No se pudo conectar al catalogo actualizado. Recarga para volver a intentar.");
+      return;
+    }
+    try {
+      const shared = await cloud.readPublicCatalog();
+      if (!shared || !Array.isArray(shared.catalog)) throw new Error("El catalogo compartido no contiene una lista de modelos.");
+      catalog = shared.catalog;
+      settings = shared.settings && typeof shared.settings === "object"
+        ? shared.settings
+        : (window.ZAPASHUB_SETTINGS || {});
+      renderSettings();
+      renderSelection();
+      render();
+      renderSearch();
+      openFromProductLink();
+      setCatalogLoadingMessage("", true);
+    } catch (error) {
+      console.error("No se pudo cargar el catalogo actualizado:", error);
+      setCatalogLoadingMessage("No se pudo cargar el catalogo actualizado. Recarga para volver a intentar.");
+    }
+  }
+  window.addEventListener("hashchange", () => window.setTimeout(openFromProductLink, 0));
+  loadSharedCatalog();
+  if (location.hash.startsWith("#producto-")) window.setTimeout(openFromProductLink, 150);
+})();
+
+

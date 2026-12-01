@@ -233,13 +233,21 @@
         ? "Guardando cambios para todos..."
         : "El almacenamiento local esta lleno; guardando el catalogo en la nube...", false);
       await cloud.saveCatalog(catalog, settings);
+      if (!lastLocalSaveSucceeded) {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SETTINGS_KEY);
+        } catch (storageCleanupError) {
+          console.warn("No se pudo liberar la copia local del catalogo.", storageCleanupError);
+        }
+      }
       const successMessage = lastLocalSaveSucceeded
         ? "Cambios guardados. Ya se ven desde la tienda publica."
-        : "Cambios guardados en la nube. La copia local de este navegador esta llena.";
+        : "Cambios guardados en la nube. Se libero la copia local grande del navegador.";
       setSaveStatus(successMessage, false);
       if (showMessage) alert(lastLocalSaveSucceeded
         ? "Cambios guardados para todos los clientes."
-        : "Cambios guardados en la nube. La copia local de este navegador esta llena.");
+        : "Cambios guardados en la nube. Se libero la copia local grande del navegador.");
       return true;
     } catch (error) {
       const message = describeSaveError(error);

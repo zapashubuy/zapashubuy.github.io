@@ -28,8 +28,13 @@ jobs:
           mkdir public
           curl -fL https://github.com/zapashubuy/zapashubuy.github.io/releases/latest/download/ZapasHub_GitHubPages.zip -o /tmp/zapashub.zip
           unzip -q /tmp/zapashub.zip -d public
-      - name: Apply administrator fix
-        run: cp admin.js public/admin.js
+      - name: Apply current app files
+        run: |
+          cp admin.js public/admin.js
+          cp admin.html public/admin.html
+          cp index.html public/index.html
+          cp script.js public/script.js
+          cp style.css public/style.css
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
