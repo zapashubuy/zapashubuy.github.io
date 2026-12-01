@@ -55,9 +55,12 @@
       return '<span class="payment-option"><span aria-hidden="true">' + icon + '</span>' + escapeHtml(method) + '</span>';
     }).join("");
   }
-  function productLink(product) {
+  function productLink(product, imageIndex = null) {
     const url = new URL(location.href);
-    url.hash = "producto-" + encodeURIComponent(product.id);
+    const images = imagesOf(product);
+    const hasVariant = Number.isInteger(imageIndex) && images.length > 1;
+    url.hash = "producto-" + encodeURIComponent(product.id) +
+      (hasVariant ? "?variante=" + imageIndex : "");
     return url.href;
   }
   function updateSelectionButton() {
@@ -95,10 +98,15 @@
     renderSelection();
     updateSelectionButton();
   }
-  async function shareProduct(product) {
+  async function shareProduct(product, imageIndex = null) {
     if (!product) return;
-    const url = productLink(product);
-    const data = { title: "ZapasHub | " + product.name, text: "Mirá este modelo de ZapasHub: " + product.name, url };
+    const variant = Number.isInteger(imageIndex) ? selectedVariantLabel(product, imageIndex) : "";
+    const url = productLink(product, imageIndex);
+    const data = {
+      title: "ZapasHub | " + product.name + (variant ? " | " + variant : ""),
+      text: "Mirá este modelo de ZapasHub: " + product.name + (variant ? " - " + variant : ""),
+      url
+    };
     try {
       if (navigator.share) { await navigator.share(data); return; }
       if (navigator.clipboard && window.isSecureContext) {
@@ -111,6 +119,13 @@
   }
   function imagesOf(product) {
     return Array.isArray(product.images) ? product.images.filter((image) => image && image.src) : [];
+  }
+  function selectedVariantLabel(product, imageIndex) {
+    const images = imagesOf(product);
+    if (images.length < 2) return "";
+    const index = Math.max(0, Math.min(Math.trunc(Number(imageIndex) || 0), images.length - 1));
+    const label = String(images[index].color || "").trim();
+    return label || ("Foto " + (index + 1) + " de " + images.length);
   }
   function productPrice(product) {
     return Number.isFinite(Number(product.price)) && product.price !== null && product.price !== ""
@@ -265,11 +280,11 @@
     $("#galleryPrev").hidden = images.length < 2;
     $("#galleryNext").hidden = images.length < 2;
   }
-  function openProduct(id) {
+  function openProduct(id, imageIndex = 0) {
     currentProduct = catalog.find((product) => String(product.id) === String(id));
     if (!currentProduct) return;
-    currentImage = 0;
     const images = imagesOf(currentProduct);
+    currentImage = images.length ? Math.max(0, Math.min(Math.trunc(Number(imageIndex) || 0), images.length - 1)) : 0;
     $("#modalBrand").textContent = currentProduct.brand || "ZapasHub";
     $("#modalTitle").textContent = currentProduct.name;
     $("#modalPrice").textContent = productPrice(currentProduct);
@@ -279,7 +294,7 @@
     if (images.length > 1) {
       colorBlock.hidden = false;
       $("#modalColors").innerHTML = images.map((image, index) =>
-        '<button type="button" class="swatch ' + (index === 0 ? "active" : "") + '" data-image-index="' + index +
+        '<button type="button" class="swatch ' + (index === currentImage ? "active" : "") + '" data-image-index="' + index +
         '" aria-label="' + escapeHtml(image.color || ("Foto " + (index + 1))) + '" title="' +
         escapeHtml(image.color || ("Foto " + (index + 1))) + '">' +
         escapeHtml(image.color || String(index + 1)) + '</button>'
@@ -316,7 +331,7 @@
     if (selection.has(id)) selection.delete(id); else selection.add(id);
     saveSelection();
   });
-  $("#shareProduct").addEventListener("click", () => shareProduct(currentProduct));
+  $("#shareProduct").addEventListener("click", () => shareProduct(currentProduct, currentImage));
   $("#galleryPrev").addEventListener("click", () => { currentImage--; renderModalImage(); });
   $("#galleryNext").addEventListener("click", () => { currentImage++; renderModalImage(); });
   $("#modalColors").addEventListener("click", (event) => {
@@ -336,17 +351,30 @@
     if (!currentProduct) return;
     const size = $("#modalSize").value.trim();
     const question = $("#modalQuestion").value.trim();
-    const directLink = productLink(currentProduct);
-    const text = ["Hola, me interesa " + currentProduct.name + ".", size ? "Busco talle: " + size + "." : "Quiero consultar los talles disponibles.",
-      question ? "Mi pregunta: " + question : "", "Producto: " + directLink].filter(Boolean).join("\n");
+    const variant = selectedVariantLabel(currentProduct, currentImage);
+    const directLink = productLink(currentProduct, currentImage);
+    const text = [
+      "Hola, me interesa este modelo de ZapasHub.",
+      "Modelo: " + (currentProduct.brand ? currentProduct.brand + " " : "") + currentProduct.name + ".",
+      variant ? "Color o variante elegida: " + variant + "." : "",
+      size ? "Busco talle: " + size + "." : "Quiero consultar los talles disponibles.",
+      question ? "Mi pregunta: " + question : "",
+      "Enlace directo al modelo y variante: " + directLink
+    ].filter(Boolean).join("\n");
     window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text), "_blank", "noopener");
   });
   $("#year").textContent = new Date().getFullYear();
   function openFromProductLink() {
     if (!location.hash.startsWith("#producto-")) return;
-    const targetId = decodeURIComponent(location.hash.slice("#producto-".length));
+    const raw = location.hash.slice("#producto-".length);
+    const queryStart = raw.indexOf("?");
+    const encodedId = queryStart < 0 ? raw : raw.slice(0, queryStart);
+    const query = queryStart < 0 ? "" : raw.slice(queryStart + 1);
+    const requestedVariant = new URLSearchParams(query).get("variante");
+    const variantIndex = requestedVariant === null ? 0 : Number(requestedVariant);
+    const targetId = decodeURIComponent(encodedId);
     const product = catalog.find((item) => String(item.id) === targetId);
-    if (product) openProduct(targetId);
+    if (product) openProduct(targetId, Number.isInteger(variantIndex) ? variantIndex : 0);
     else {
       const card = document.getElementById("producto-" + targetId);
       if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
