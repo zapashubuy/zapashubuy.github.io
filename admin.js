@@ -5,6 +5,7 @@
   const cloud = window.ZapasHubCloud;
   const STORAGE_KEY = "zapashub-catalogo-v1";
   const SETTINGS_KEY = "zapashub-settings-v1";
+  const PENDING_KEY = "zapashub-catalogo-pendiente-v1";
   const PAGE_SIZE = 24;
   const base = Array.isArray(window.ZAPASHUB_CATALOG) ? window.ZAPASHUB_CATALOG : [];
   const $ = (selector) => document.querySelector(selector);
@@ -13,12 +14,22 @@
   let customSequence = 1;
   let currentPage = 0;
   let autoSaveTimer = 0;
+  let pendingCloudSaves = 0;
+  let saveVersion = 0;
+  let hasPendingLocalChanges = false;
+
+  try { hasPendingLocalChanges = localStorage.getItem(PENDING_KEY) === "1"; } catch {}
 
   try {
     const shared = await cloud.readAdminCatalog();
     if (shared) {
-      if (Array.isArray(shared.catalog)) catalog = shared.catalog;
-      if (shared.settings && typeof shared.settings === "object") settings = shared.settings;
+      if (!hasPendingLocalChanges) {
+        if (Array.isArray(shared.catalog)) catalog = shared.catalog;
+        if (shared.settings && typeof shared.settings === "object") settings = shared.settings;
+      } else {
+        const status = document.getElementById("saveStatus");
+        if (status) status.textContent = "Hay cambios pendientes guardados en este dispositivo. Revisalos y presiona Guardar para enviarlos a la tienda.";
+      }
     }
   } catch (error) {
     console.error("No se pudo cargar el catálogo compartido:", error);
@@ -224,11 +235,17 @@
   async function save(showMessage, redraw = true) {
     collectForm();
     collectSettings();
+    const currentSaveVersion = ++saveVersion;
+    const snapshot = JSON.parse(JSON.stringify(catalog));
+    const snapshotSettings = JSON.parse(JSON.stringify(settings));
+    const snapshotText = JSON.stringify(snapshot);
     lastSaveErrorMessage = "";
     lastLocalSaveSucceeded = false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEY, snapshotText);
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(snapshotSettings));
+      localStorage.setItem(PENDING_KEY, "1");
+      hasPendingLocalChanges = true;
       lastLocalSaveSucceeded = true;
     } catch (storageError) {
       console.warn("La copia local del catalogo no pudo actualizarse; se intentara guardar en la nube.", storageError);
@@ -238,15 +255,39 @@
       setSaveStatus(lastLocalSaveSucceeded
         ? "Guardando cambios para todos..."
         : "El almacenamiento local esta lleno; guardando el catalogo en la nube...", false);
-      catalog = await cloud.saveCatalog(catalog, settings, (uploaded, total) => {
+      pendingCloudSaves++;
+      const savedCatalog = await cloud.saveCatalog(snapshot, snapshotSettings, (uploaded, total) => {
         setSaveStatus("Preparando fotos para el catalogo (" + uploaded + "/" + total + ")...", false);
       });
-      if (!lastLocalSaveSucceeded) {
+      const snapshotById = new Map(snapshot.map((product) => [String(product.id), product]));
+      const savedById = new Map(savedCatalog.map((product) => [String(product.id), product]));
+      catalog.forEach((currentProduct) => {
+        const sourceProduct = snapshotById.get(String(currentProduct.id));
+        const savedProduct = savedById.get(String(currentProduct.id));
+        if (!sourceProduct || !savedProduct || !Array.isArray(currentProduct.images)) return;
+        currentProduct.images.forEach((image, index) => {
+          const sourceImage = sourceProduct.images?.[index];
+          const savedImage = savedProduct.images?.[index];
+          if (image && sourceImage && savedImage && image.src === sourceImage.src) image.src = savedImage.src;
+        });
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        if (currentSaveVersion === saveVersion) {
+          localStorage.removeItem(PENDING_KEY);
+          hasPendingLocalChanges = false;
+        }
+      } catch (storageError) {
         try {
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem(SETTINGS_KEY);
+          if (currentSaveVersion === saveVersion) {
+            localStorage.removeItem(PENDING_KEY);
+            hasPendingLocalChanges = false;
+          }
         } catch (storageCleanupError) {
-          console.warn("No se pudo liberar la copia local del catalogo.", storageCleanupError);
+          console.warn("No se pudo liberar la copia local grande del catalogo.", storageCleanupError);
         }
       }
       const successMessage = lastLocalSaveSucceeded
@@ -263,6 +304,8 @@
       setSaveStatus(message, true);
       if (showMessage) alert(message);
       return false;
+    } finally {
+      if (pendingCloudSaves > 0) pendingCloudSaves--;
     }
   }
   function scheduleAutoSave() {
@@ -448,9 +491,19 @@
       submit.disabled = false;
     }
   });
-  window.addEventListener("beforeunload", () => {
-    window.clearTimeout(autoSaveTimer);
-    save(false, false);
+  window.addEventListener("beforeunload", (event) => {
+    if (!autoSaveTimer && pendingCloudSaves === 0) return;
+    collectForm();
+    collectSettings();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(PENDING_KEY, "1");
+    } catch (storageError) {
+      console.warn("No se pudieron respaldar localmente los cambios pendientes.", storageError);
+    }
+    event.preventDefault();
+    event.returnValue = "";
   });
   renderSettingsForm();
   render();
