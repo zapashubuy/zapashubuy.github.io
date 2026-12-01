@@ -30,6 +30,7 @@ jobs:
           unzip -q /tmp/zapashub.zip -d public
       - name: Apply current app files
         run: |
+          cp cloud.js public/cloud.js
           cp admin.js public/admin.js
           cp admin.html public/admin.html
           cp index.html public/index.html
