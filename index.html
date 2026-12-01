@@ -42,19 +42,6 @@
 
     <div class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Cargando el catalogo actualizado...</div>
 
-    <section class="catalog featured-section" id="destacados">
-      <div class="section-head section-head-stacked">
-        <div>
-          <span class="eyebrow dark-eyebrow">SELECCIÓN ZAPASHUB</span>
-          <h2>Urbanas destacadas</h2>
-          <p class="section-note">Una selección de modelos urbanos. Consultá por talles y disponibilidad.</p>
-        </div>
-      </div>
-      <div class="grid" id="featuredGrid"></div>
-      <p class="empty-state" id="featuredEmpty" hidden>Estamos preparando los modelos destacados. Consultanos por mensaje.</p>
-    </section>
-
-
     <section class="store-search" aria-label="Buscar calzado">
       <div class="store-search-inner">
         <label for="productSearch">Buscá por modelo o marca</label>
@@ -75,6 +62,12 @@
       </div>
     </section>
 
+    <section class="promo-banner" id="promoBanner" hidden aria-live="polite">
+      <span class="promo-spark" aria-hidden="true">✦</span>
+      <div><span class="promo-kicker">OFERTA ZAPASHUB</span><h2 id="promoTitle"></h2><p id="promoText"></p></div>
+      <span class="promo-spark" aria-hidden="true">✦</span>
+    </section>
+
     <section class="catalog search-results" id="searchResults" hidden aria-labelledby="searchResultsTitle">
       <div class="section-head section-head-stacked">
         <div>
@@ -86,11 +79,18 @@
       <p class="empty-state" id="searchEmpty" hidden>No encontramos modelos con esa búsqueda. Probá con otra marca o nombre.</p>
     </section>
 
-    <section class="promo-banner" id="promoBanner" hidden aria-live="polite">
-      <span class="promo-spark" aria-hidden="true">✦</span>
-      <div><span class="promo-kicker">OFERTA ZAPASHUB</span><h2 id="promoTitle"></h2><p id="promoText"></p></div>
-      <span class="promo-spark" aria-hidden="true">✦</span>
+    <section class="catalog featured-section" id="destacados">
+      <div class="section-head section-head-stacked">
+        <div>
+          <span class="eyebrow dark-eyebrow">SELECCIÓN ZAPASHUB</span>
+          <h2>Urbanas destacadas</h2>
+          <p class="section-note">Una selección de modelos urbanos. Consultá por talles y disponibilidad.</p>
+        </div>
+      </div>
+      <div class="grid" id="featuredGrid"></div>
+      <p class="empty-state" id="featuredEmpty" hidden>Estamos preparando los modelos destacados. Consultanos por mensaje.</p>
     </section>
+
 
     <section class="catalog women-section" id="mujeres">
       <div class="section-head section-head-stacked">
