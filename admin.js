@@ -21,9 +21,9 @@
       if (shared.settings && typeof shared.settings === "object") settings = shared.settings;
     }
   } catch (error) {
-    console.error("No se pudo cargar el cat�logo compartido:", error);
+    console.error("No se pudo cargar el catálogo compartido:", error);
     const status = document.getElementById("saveStatus");
-    if (status) status.textContent = "No se pudo cargar el cat�logo de la nube. Revis� la conexi�n.";
+    if (status) status.textContent = "No se pudo cargar el catálogo de la nube. Revisá la conexión.";
   }
 
   function load() {
@@ -76,12 +76,12 @@
       (String(image.src).startsWith("data:") ? "@integrada:" + index : image.src)).join("\n");
   }
   function categoryOptions(selected) {
-    return [["adult","Adultos"],["women","Mujeres"],["kids","Ni�os"]].map((entry) =>
+    return [["adult","Adultos"],["women","Mujeres"],["kids","Niños"]].map((entry) =>
       '<option value="' + entry[0] + '"' + (selected === entry[0] ? " selected" : "") + '>' + entry[1] + '</option>'
     ).join("");
   }
   function genderOptions(selected) {
-    return [["unisex","Unisex"],["hombre","Hombre"],["mujer","Mujer"],["kids","Ni�os"]].map((entry) =>
+    return [["unisex","Unisex"],["hombre","Hombre"],["mujer","Mujer"],["kids","Niños"]].map((entry) =>
       '<option value="' + entry[0] + '"' + (selected === entry[0] ? " selected" : "") + '>' + entry[1] + '</option>'
     ).join("");
   }
@@ -94,19 +94,19 @@
       '<div class="admin-fields">' +
       '<label>Nombre del modelo<input data-field="name" value="' + esc(product.name) + '"></label>' +
       '<label>Marca<input data-field="brand" value="' + esc(product.brand) + '"></label>' +
-      '<label>Secci�n<select data-field="category">' + categoryOptions(product.category) + '</select></label>' +
-      '<label>G�nero<select data-field="gender">' + genderOptions(product.gender) + '</select></label>' +
+      '<label>Sección<select data-field="category">' + categoryOptions(product.category) + '</select></label>' +
+      '<label>Género<select data-field="gender">' + genderOptions(product.gender) + '</select></label>' +
       '<label>Precio (opcional)<input data-field="price" type="number" min="0" step="1" value="' + esc(product.price == null ? "" : product.price) + '" placeholder="Consultar"></label>' +
       '<label>Talles separados por coma<input data-field="sizes" value="' + esc(sizes) + '" placeholder="34, 35, 36"></label>' +
-      '<label class="wide">Fotos (una por l�nea: color|ruta)<textarea data-field="images" rows="2" spellcheck="false">' + esc(imageLines(product)) + '</textarea></label>' +
+      '<label class="wide">Fotos (una por línea: color|ruta)<textarea data-field="images" rows="2" spellcheck="false">' + esc(imageLines(product)) + '</textarea></label>' +
       '<label class="wide">Agregar fotos desde el dispositivo<input data-upload type="file" accept="image/*" multiple></label>' +
-      '<small class="wide">Las fotos se reducen y se integran al cat�logo al agregarlas. Despu�s export� para publicar.</small>' +
+      '<small class="wide">Las fotos se reducen y se integran al catálogo al agregarlas. Después exportá para publicar.</small>' +
       '<div class="admin-checks">' +
       '<label><input data-field="published" type="checkbox"' + (product.published ? " checked" : "") + '> Visible en la tienda</label>' +
       '<label><input data-field="featured" type="checkbox"' + (product.featured ? " checked" : "") + '> Destacada en portada</label>' +
       (product.needsReview ? '<span class="review-tag">Revisar nombre y fotos</span>' : "") +
       '<button class="admin-danger" type="button" data-delete>Quitar modelo</button>' +
-      '<span class="admin-id">ID: ' + esc(product.id) + (isDraft ? " � Borrador" : " � Publicado") + '</span>' +
+      '<span class="admin-id">ID: ' + esc(product.id) + (isDraft ? " · Borrador" : " · Publicado") + '</span>' +
       '</div></div></article>';
   }
   function filtered() {
@@ -139,8 +139,8 @@
       tab.classList.toggle("active", selected);
       tab.setAttribute("aria-pressed", String(selected));
     });
-    $("#adminSummary").textContent = matches.length + " modelos coinciden en esta vista; pod�s editar todos los que aparecen aqu�.";
-    $("#adminPageInfo").textContent = matches.length ? "P�gina " + (currentPage + 1) + " de " + pageCount + " | " + (start + 1) + " a " + Math.min(start + PAGE_SIZE, matches.length) + " de " + matches.length : "0 modelos";
+    $("#adminSummary").textContent = matches.length + " modelos coinciden en esta vista; podés editar todos los que aparecen aquí.";
+    $("#adminPageInfo").textContent = matches.length ? "Página " + (currentPage + 1) + " de " + pageCount + " | " + (start + 1) + " a " + Math.min(start + PAGE_SIZE, matches.length) + " de " + matches.length : "0 modelos";
     $("#adminPrev").disabled = currentPage === 0;
     $("#adminNext").disabled = currentPage >= pageCount - 1;
     $("#adminPagination").hidden = matches.length <= PAGE_SIZE;
@@ -259,7 +259,7 @@
   }
   function scheduleAutoSave() {
     window.clearTimeout(autoSaveTimer);
-    setSaveStatus("Guardando cambios.", false);
+    setSaveStatus("Guardando cambios…", false);
     autoSaveTimer = window.setTimeout(() => save(false, false), 350);
   }
   function download(filename, content, type) {
@@ -294,13 +294,13 @@
       const uploaded = await Promise.all([...input.files].filter((file) => file.type.startsWith("image/")).map(async (file) => ({
         color: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), src: await encodeUploadedImage(file)
       })));
-      if (!uploaded.length) throw new Error("Seleccion� archivos de imagen.");
+      if (!uploaded.length) throw new Error("Seleccioná archivos de imagen.");
       product.images = [...imagesOf(product), ...uploaded];
       node.querySelector('[data-field="images"]').value = imageLines(product);
       if (!await save(false)) return;
       alert(uploaded.length + " foto(s) agregada(s) a " + product.name + ".");
     } catch {
-      alert("No pude procesar esas fotos. Prob� con JPG, PNG o WebP.");
+      alert("No pude procesar esas fotos. Probá con JPG, PNG o WebP.");
     }
     input.value = "";
   });
@@ -348,7 +348,7 @@
     const source = "window.ZAPASHUB_CATALOG = " + JSON.stringify(catalog) + ";\n" +
       "window.ZAPASHUB_SETTINGS = " + JSON.stringify(settings) + ";\n";
     download("catalogo.js", source, "text/javascript;charset=utf-8");
-    alert("Se descarg� catalogo.js como respaldo. Los cambios ya se guardaron en el cat�logo compartido.");
+    alert("Se descargó catalogo.js como respaldo. Los cambios ya se guardaron en el catálogo compartido.");
   });
   $("#exportBackup").addEventListener("click", async () => {
     if (!await save(false)) return;
@@ -367,7 +367,7 @@
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       renderSettingsForm();
       render();
-      if (await save(false)) alert("Respaldo importado y guardado en el cat�logo compartido.");
+      if (await save(false)) alert("Respaldo importado y guardado en el catálogo compartido.");
     } catch {
       alert("No pude leer ese respaldo JSON.");
     }
@@ -393,7 +393,7 @@
     const name = String(data.get("name") || "").trim();
     if (!name) { createForm.elements.name.focus(); return; }
     submit.disabled = true;
-    status.textContent = "Preparando el modelo y sus fotos.";
+    status.textContent = "Preparando el modelo y sus fotos…";
     try {
       const imageFiles = [...(createForm.elements.images.files || [])].filter((file) => file.type.startsWith("image/"));
       const images = await Promise.all(imageFiles.map(async (file) => ({
@@ -421,21 +421,21 @@
       $("#searchProducts").value = "";
       currentPage = 0;
       render();
-      status.textContent = "Guardando en el cat�logo compartido.";
+      status.textContent = "Guardando en el catálogo compartido…";
       const saved = await save(false, false);
       if (!saved) {
         render();
         const errorMessage = lastSaveErrorMessage || "No se pudo completar el guardado.";
         status.textContent = (lastLocalSaveSucceeded
-          ? "El modelo qued� conservado en este dispositivo, pero todav�a no aparece en la tienda p�blica. "
-          : "El modelo sigue visible, pero la copia local esta llena; no cierres esta pesta�a hasta confirmar el guardado. ") + errorMessage;
+          ? "El modelo quedó conservado en este dispositivo, pero todavía no aparece en la tienda pública. "
+          : "El modelo sigue visible, pero la copia local esta llena; no cierres esta pestaña hasta confirmar el guardado. ") + errorMessage;
         return;
       }
       createDialog.close();
-      alert("Modelo guardado en el cat�logo compartido." + (product.published ? " Ya aparece en la tienda." : " Qued� como borrador."));
+      alert("Modelo guardado en el catálogo compartido." + (product.published ? " Ya aparece en la tienda." : " Quedó como borrador."));
     } catch (error) {
       console.error("No se pudo agregar el modelo:", error);
-      status.textContent = "No se pudo procesar alguna foto. Prob� con JPG, PNG o WebP.";
+      status.textContent = "No se pudo procesar alguna foto. Probá con JPG, PNG o WebP.";
     } finally {
       submit.disabled = false;
     }
@@ -447,7 +447,6 @@
   renderSettingsForm();
   render();
 })();
-
 
 
 

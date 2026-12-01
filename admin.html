@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Administraci�n del cat�logo de ZapasHub.">
-  <title>Administrar cat�logo | ZapasHub</title>
+  <meta name="description" content="Administración del catálogo de ZapasHub.">
+  <title>Administrar catálogo | ZapasHub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,24 +15,24 @@
     <div class="admin-header-inner">
       <div>
         <a class="logo" href="index.html">ZapasHub<span class="logo-dot">.</span></a>
-        <h1>Administrar cat�logo</h1>
+        <h1>Administrar catálogo</h1>
         <p id="adminAuthMessage" role="status" aria-live="polite"></p>
-        <p>Edit� cualquier modelo de la tienda o de borradores. Eleg� una pesta�a para encontrar y modificar productos; los cambios se guardan en el cat�logo compartido.</p>
+        <p>Editá cualquier modelo de la tienda o de borradores. Elegí una pestaña para encontrar y modificar productos; los cambios se guardan en el catálogo compartido.</p>
       </div>
       <div class="admin-header-actions">
         <a class="btn btn-outline" href="index.html">Ver tienda</a>
-        <a class="btn btn-outline" href="#" id="adminLogout">Cerrar sesi�n</a>
+        <a class="btn btn-outline" href="#" id="adminLogout">Cerrar sesión</a>
       </div>
     </div>
   </header>
   <main class="catalog">
-    <section class="admin-toolbar" aria-label="Herramientas del cat�logo">
+    <section class="admin-toolbar" aria-label="Herramientas del catálogo">
       <input type="search" id="searchProducts" placeholder="Buscar modelo o marca" aria-label="Buscar modelo o marca">
-      <select id="filterCategory" aria-label="Filtrar por secci�n">
+      <select id="filterCategory" aria-label="Filtrar por sección">
         <option value="all">Todas las secciones</option>
         <option value="adult">Adultos</option>
         <option value="women">Mujeres</option>
-        <option value="kids">Ni�os</option>
+        <option value="kids">Niños</option>
       </select>
       <div class="admin-status-tabs" id="adminStatusTabs" role="group" aria-label="Estado de los productos">
         <button class="admin-status-tab active" type="button" data-status="published">En la tienda <b data-count="published">0</b></button>
@@ -44,51 +44,51 @@
       </select>
       <button class="btn btn-solid" id="addProduct" type="button">Agregar modelo</button>
       <button class="btn btn-outline" id="saveCatalog" type="button">Guardar cambios</button>
-      <button class="btn btn-outline" id="exportCatalog" type="button">Descargar cat�logo (respaldo)</button>
+      <button class="btn btn-outline" id="exportCatalog" type="button">Descargar catálogo (respaldo)</button>
       <button class="btn btn-outline" id="exportBackup" type="button">Descargar respaldo</button>
       <label class="btn btn-outline import-button" for="importBackup">Importar respaldo</label>
       <input id="importBackup" type="file" accept="application/json,.json" hidden>
     </section>
-    <p class="admin-save-hint">Los cambios se guardan en el cat�logo compartido y aparecen para todos los clientes.</p>
+    <p class="admin-save-hint">Los cambios se guardan en el catálogo compartido y aparecen para todos los clientes.</p>
     <section class="admin-settings" aria-labelledby="settingsTitle">
       <div>
         <span class="eyebrow dark-eyebrow">CONTENIDO DE LA PORTADA</span>
         <h2 id="settingsTitle">Oferta y formas de pago</h2>
-        <p>Escrib� el mensaje de la oferta y, si quer�s, las formas de pago aceptadas. La oferta se muestra destacada en la tienda.</p>
+        <p>Escribí el mensaje de la oferta y, si querés, las formas de pago aceptadas. La oferta se muestra destacada en la tienda.</p>
       </div>
       <label class="admin-setting-toggle"><input id="promoEnabled" type="checkbox"> Mostrar cartel de oferta</label>
-      <label>T�tulo de la oferta<input id="promoTitle" type="text" maxlength="70" placeholder="Ej.: Promoci�n de la semana"></label>
-      <label class="wide">Texto de la oferta<textarea id="promoText" rows="3" maxlength="240" placeholder="Escrib� la oferta que quer�s destacar"></textarea></label>
-      <label class="wide">Formas de pago (una por l�nea)<textarea id="paymentMethods" rows="3" placeholder="Agreg� solo las opciones que acept�s"></textarea></label>
+      <label>Título de la oferta<input id="promoTitle" type="text" maxlength="70" placeholder="Ej.: Promoción de la semana"></label>
+      <label class="wide">Texto de la oferta<textarea id="promoText" rows="3" maxlength="240" placeholder="Escribí la oferta que querés destacar"></textarea></label>
+      <label class="wide">Formas de pago (una por línea)<textarea id="paymentMethods" rows="3" placeholder="Agregá solo las opciones que aceptás"></textarea></label>
       <button class="btn btn-solid" id="saveSettings" type="button">Guardar oferta y pagos</button>
     </section>
     <p class="admin-summary" id="adminSummary"></p>
-    <div class="admin-pagination" id="adminPagination" aria-label="P�ginas de productos">
+    <div class="admin-pagination" id="adminPagination" aria-label="Páginas de productos">
       <button class="btn btn-outline" id="adminPrev" type="button">Anterior</button>
       <span id="adminPageInfo"></span>
       <button class="btn btn-outline" id="adminNext" type="button">Siguiente</button>
     </div>
     <div class="admin-list" id="adminList"></div>
-    <p class="admin-note">Al guardar, el cat�logo compartido se actualiza para todos los clientes desde el enlace de GitHub. Descarg� un respaldo peri�dicamente. Las fotos que cargues se reducen y se integran al cat�logo.</p>
+    <p class="admin-note">Al guardar, el catálogo compartido se actualiza para todos los clientes desde el enlace de GitHub. Descargá un respaldo periódicamente. Las fotos que cargues se reducen y se integran al catálogo.</p>
   </main>
   <div class="admin-save-dock" role="region" aria-label="Guardar cambios">
-    <span id="saveStatus" role="status" aria-live="polite">Esperando conexi�n con el cat�logo compartido</span>
+    <span id="saveStatus" role="status" aria-live="polite">Esperando conexión con el catálogo compartido</span>
     <button class="btn btn-solid" id="saveCatalogBottom" type="button">Guardar ahora</button>
   </div>
   <dialog class="product-create-dialog" id="productCreateDialog" aria-labelledby="createProductTitle">
     <form id="productCreateForm" class="product-create-form">
       <div class="create-dialog-head">
         <div><span class="eyebrow dark-eyebrow">NUEVO PRODUCTO</span><h2 id="createProductTitle">Agregar modelo</h2>
-          <p>Carg� solo la informaci�n de este producto. No se completa con otro modelo.</p></div>
-        <button class="dialog-close" type="button" data-close-create aria-label="Cerrar">x</button>
+          <p>Cargá solo la información de este producto. No se completa con otro modelo.</p></div>
+        <button class="dialog-close" type="button" data-close-create aria-label="Cerrar">×</button>
       </div>
       <div class="create-product-fields">
         <label>Nombre del modelo<input name="name" required maxlength="100" placeholder="Ej.: Sandalia plataforma beige"></label>
         <label>Marca<input name="brand" maxlength="60" placeholder="Marca (opcional)"></label>
-        <label>Secci�n<select name="category" required><option value="adult">Adultos</option><option value="women">Mujeres</option><option value="kids">Ni�os</option></select></label>
-        <label>Precio<input name="price" type="number" min="0" step="1" placeholder="Dejar vac�o para consultar"></label>
-        <label class="wide">Talles disponibles<input name="sizes" placeholder="Ej.: 35, 36, 37, 38" autocomplete="off"><small>Pod�s dejarlo vac�o y completarlo despu�s.</small></label>
-        <label class="wide">Fotos del modelo<input name="images" type="file" accept="image/*" multiple><small>Pod�s seleccionar varias fotos. Se optimizan al guardarlas.</small></label>
+        <label>Sección<select name="category" required><option value="adult">Adultos</option><option value="women">Mujeres</option><option value="kids">Niños</option></select></label>
+        <label>Precio<input name="price" type="number" min="0" step="1" placeholder="Dejar vacío para consultar"></label>
+        <label class="wide">Talles disponibles<input name="sizes" placeholder="Ej.: 35, 36, 37, 38" autocomplete="off"><small>Podés dejarlo vacío y completarlo después.</small></label>
+        <label class="wide">Fotos del modelo<input name="images" type="file" accept="image/*" multiple><small>Podés seleccionar varias fotos. Se optimizan al guardarlas.</small></label>
       </div>
       <div class="create-product-options">
         <label><input name="published" type="checkbox"> Mostrar en la tienda al guardar</label>
@@ -106,6 +106,5 @@
   <script src="admin.js?v=1.9"></script>
 </body>
 </html>
-
 
 

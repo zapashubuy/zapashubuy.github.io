@@ -104,7 +104,7 @@ h1, h2, .logo {
 .btn-solid { background: var(--blue); color: #fff; width: 100%; }
 .btn-solid:hover { background: var(--blue-dark); }
 
-/* Cat�logo */
+/* Catálogo */
 .catalog, .steps { padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem); }
 .section-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -160,7 +160,7 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
 .add.off { background: var(--line); color: var(--muted); cursor: not-allowed; }
 .add.off:hover { background: var(--line); }
 
-/* C�mo comprar */
+/* Cómo comprar */
 .steps { background: var(--card); border-top: 1px solid var(--line); }
 .steps ol {
   margin-top: 1.5rem; display: grid; gap: 1rem;
@@ -235,11 +235,11 @@ footer small { width: 100%; }
   .name { font-size: 0.95rem; }
   .price { font-size: 1.1rem; }
 
-  /* Talle y bot�n uno debajo del otro, para que entren bien */
+  /* Talle y botón uno debajo del otro, para que entren bien */
   .card-actions { flex-direction: column; }
   .card-actions select, .card-actions .add { width: 100%; flex: none; }
 
-  /* Botones del carrito m�s f�ciles de tocar con el dedo */
+  /* Botones del carrito más fáciles de tocar con el dedo */
   .qty button { width: 34px; height: 34px; }
 }
 
@@ -276,7 +276,7 @@ footer small { width: 100%; }
   .modal-img { aspect-ratio: 4 / 3; font-size: 5rem; }
 }
 
-/* Cat�logo por secciones */
+/* Catálogo por secciones */
 :root {
   --bg: #f5f3ef;
   --card: #fff;
@@ -398,7 +398,7 @@ footer { background: #17242d; }
 .swatch { width: auto; min-width: 2.2rem; height: 2rem; padding: 0 .5rem; border-radius: 999px; box-shadow: none; font-size: .75rem; background: #f5f3ef; }
 .swatch.active { border-color: var(--blue); background: var(--blue); color: #fff; }
 
-/* Administrador del cat�logo */
+/* Administrador del catálogo */
 .admin-page { background: #f4f3f0; }
 .admin-header { padding: 1rem clamp(1rem, 4vw, 3rem); background: #fff; border-bottom: 1px solid var(--line); }
 .admin-header-inner { max-width: 1440px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -495,7 +495,7 @@ footer { background: #17242d; }
 @media (max-width: 720px) { .admin-settings { grid-template-columns: 1fr; } .admin-settings .wide { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { .promo-banner { animation: none; } }
 
-/* Alta de productos: ventana limpia, optimizada para m�vil y escritorio */
+/* Alta de productos: ventana limpia, optimizada para móvil y escritorio */
 .product-create-dialog { width: min(720px, calc(100% - 24px)); max-width: none; max-height: min(90vh, 900px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 24px 80px rgba(13, 35, 53, .28); }
 .product-create-dialog::backdrop { background: rgba(12, 29, 44, .62); backdrop-filter: blur(3px); }
 .product-create-form { padding: clamp(1rem, 4vw, 2rem); }
@@ -516,7 +516,7 @@ footer { background: #17242d; }
 .create-dialog-actions button:disabled { opacity: .55; cursor: wait; }
 @media (max-width: 540px) { .create-product-fields { grid-template-columns: 1fr; } .create-product-fields label.wide { grid-column: auto; } .create-dialog-actions { flex-direction: column-reverse; } .create-dialog-actions button { width: 100%; } }
 
-/* Navegaci�n simple de categor�as y estados del administrador */
+/* Navegación simple de categorías y estados del administrador */
 .filter-group-label { margin-left: .45rem; padding-left: .8rem; border-left: 1px solid var(--line); color: var(--muted); font-size: .82rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .store-quick-filters .featured-filter { border-color: #e0b43c; background: linear-gradient(135deg, #fff5cf, #ffe28a); color: #4c3900; font-weight: 900; box-shadow: 0 4px 14px rgba(210, 164, 43, .24); }
 .store-quick-filters .featured-filter.active { border-color: #174b70; background: linear-gradient(135deg, #1d628d, #123c5c); color: #fff; box-shadow: 0 5px 18px rgba(18, 60, 92, .28); }
@@ -533,4 +533,3 @@ footer { background: #17242d; }
 
 
 .catalog-load-status { margin: 1.5rem auto; max-width: 42rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); text-align: center; font-weight: 600; }
-

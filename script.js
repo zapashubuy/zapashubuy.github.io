@@ -49,9 +49,9 @@
     const methods = settings.paymentMethods.map((method) => String(method).trim()).filter(Boolean);
     $("#paymentSection").hidden = methods.length === 0;
     $("#paymentList").innerHTML = methods.map((method) => {
-      const icon = /visa|mastercard|oca|tarjeta|cr[e�]dito|d[e�]bito/i.test(method) ? "??" :
-        /transfer|banco/i.test(method) ? "??" : /mercado|billetera|wallet/i.test(method) ? "??" :
-          /efectivo/i.test(method) ? "??" : "�";
+      const icon = /visa|mastercard|oca|tarjeta|cr[eé]dito|d[eé]bito/i.test(method) ? "💳" :
+        /transfer|banco/i.test(method) ? "🏦" : /mercado|billetera|wallet/i.test(method) ? "📱" :
+          /efectivo/i.test(method) ? "💵" : "✓";
       return '<span class="payment-option"><span aria-hidden="true">' + icon + '</span>' + escapeHtml(method) + '</span>';
     }).join("");
   }
@@ -64,7 +64,7 @@
     const button = $("#saveSelection");
     if (!button || !currentProduct) return;
     const selected = selection.has(String(currentProduct.id));
-    button.textContent = selected ? "Quitar de Mi selecci�n" : "Agregar a Mi selecci�n";
+    button.textContent = selected ? "Quitar de Mi selección" : "Agregar a Mi selección";
     button.setAttribute("aria-pressed", String(selected));
   }
   function renderSelection() {
@@ -91,23 +91,23 @@
   }
   function saveSelection() {
     try { localStorage.setItem(SELECTION_KEY, JSON.stringify([...selection])); }
-    catch { alert("No se pudo guardar Mi selecci�n en este navegador."); }
+    catch { alert("No se pudo guardar Mi selección en este navegador."); }
     renderSelection();
     updateSelectionButton();
   }
   async function shareProduct(product) {
     if (!product) return;
     const url = productLink(product);
-    const data = { title: "ZapasHub | " + product.name, text: "Mir� este modelo de ZapasHub: " + product.name, url };
+    const data = { title: "ZapasHub | " + product.name, text: "Mirá este modelo de ZapasHub: " + product.name, url };
     try {
       if (navigator.share) { await navigator.share(data); return; }
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(url);
-        alert("Enlace del producto copiado. Ya pod�s compartirlo.");
+        alert("Enlace del producto copiado. Ya podés compartirlo.");
         return;
       }
     } catch (error) { if (error && error.name === "AbortError") return; }
-    window.prompt("Copi� este enlace para compartir el producto:", url);
+    window.prompt("Copiá este enlace para compartir el producto:", url);
   }
   function imagesOf(product) {
     return Array.isArray(product.images) ? product.images.filter((image) => image && image.src) : [];
@@ -120,8 +120,8 @@
     const images = imagesOf(product);
     const first = images[0];
     const image = first ? '<img src="' + escapeHtml(first.src) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' : "";
-    const badge = product.category === "kids" ? "Ni�os" : (product.featured ? "Destacada" : "");
-    const sizeText = "Consult� disponibilidad de talles";
+    const badge = product.category === "kids" ? "Niños" : (product.featured ? "Destacada" : "");
+    const sizeText = "Consultá disponibilidad de talles";
     return '<article class="card" id="producto-' + escapeHtml(product.id) + '">' +
       '<button class="card-img" type="button" data-open="' + escapeHtml(product.id) + '" aria-label="Ver ' + escapeHtml(product.name) + '">' +
       image + (badge ? '<span class="badge">' + badge + '</span>' : "") +
@@ -192,7 +192,7 @@
     }
     const matches = catalog.filter((product) => {
       if (!product.published) return false;
-      const category = product.category === "kids" ? "ninos ni�os infantil" : product.category === "women" ? "mujeres mujer sandalias" : "adultos";
+      const category = product.category === "kids" ? "ninos niños infantil" : product.category === "women" ? "mujeres mujer sandalias" : "adultos";
       const searchable = normalizeSearch([product.name, product.brand, product.gender, category].join(" "));
       return searchTerm.split(/\s+/).every((term) => searchable.includes(term));
     });
@@ -273,7 +273,7 @@
     $("#modalBrand").textContent = currentProduct.brand || "ZapasHub";
     $("#modalTitle").textContent = currentProduct.name;
     $("#modalPrice").textContent = productPrice(currentProduct);
-    $("#modalSizesLabel").textContent = "Los talles se informan por modelo. Consult� disponibilidad antes de confirmar.";
+    $("#modalSizesLabel").textContent = "Los talles se informan por modelo. Consultá disponibilidad antes de confirmar.";
     $("#modalSize").value = "";
     const colorBlock = $("#modalColorBlock");
     if (images.length > 1) {
@@ -380,5 +380,4 @@
   loadSharedCatalog();
   if (location.hash.startsWith("#producto-")) window.setTimeout(openFromProductLink, 150);
 })();
-
 
