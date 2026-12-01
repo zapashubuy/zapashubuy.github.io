@@ -193,8 +193,14 @@
     const code = String(error?.code || "");
     const httpStatus = Number(error?.status || error?.statusCode || 0);
     const detail = String(error?.message || "").trim();
+    if (code === "PGRST202" || code === "42883" || /bucket.*not found/i.test(detail)) {
+      return "Falta aplicar la actualizacion de almacenamiento de ZapasHub en Supabase. Abri el archivo supabase-migration-storage.sql del repositorio y ejecutalo una vez en SQL Editor.";
+    }
     if (httpStatus === 540 || code === "540") {
       return "Supabase pauso el proyecto. Entra al panel y elige Resume project; despues vuelve a guardar.";
+    }
+    if (code === "57014") {
+      return "Supabase cancelo la operacion por tardar demasiado. La actualizacion de almacenamiento separa las fotos del catalogo para evitar este limite.";
     }
     if (httpStatus === 401 || code === "401") {
       return "La sesion de administrador vencio. Cierra sesion, ingresa de nuevo y guarda el modelo.";
@@ -232,7 +238,9 @@
       setSaveStatus(lastLocalSaveSucceeded
         ? "Guardando cambios para todos..."
         : "El almacenamiento local esta lleno; guardando el catalogo en la nube...", false);
-      await cloud.saveCatalog(catalog, settings);
+      catalog = await cloud.saveCatalog(catalog, settings, (uploaded, total) => {
+        setSaveStatus("Preparando fotos para el catalogo (" + uploaded + "/" + total + ")...", false);
+      });
       if (!lastLocalSaveSucceeded) {
         try {
           localStorage.removeItem(STORAGE_KEY);
