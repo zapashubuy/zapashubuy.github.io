@@ -224,11 +224,22 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       lastLocalSaveSucceeded = true;
+    } catch (storageError) {
+      console.warn("La copia local del catalogo no pudo actualizarse; se intentara guardar en la nube.", storageError);
+    }
+    try {
       if (redraw) render();
-      setSaveStatus("Guardando cambios para todos...", false);
+      setSaveStatus(lastLocalSaveSucceeded
+        ? "Guardando cambios para todos..."
+        : "El almacenamiento local esta lleno; guardando el catalogo en la nube...", false);
       await cloud.saveCatalog(catalog, settings);
-      setSaveStatus("Cambios guardados. Ya se ven desde la tienda p�blica.", false);
-      if (showMessage) alert("Cambios guardados para todos los clientes.");
+      const successMessage = lastLocalSaveSucceeded
+        ? "Cambios guardados. Ya se ven desde la tienda publica."
+        : "Cambios guardados en la nube. La copia local de este navegador esta llena.";
+      setSaveStatus(successMessage, false);
+      if (showMessage) alert(lastLocalSaveSucceeded
+        ? "Cambios guardados para todos los clientes."
+        : "Cambios guardados en la nube. La copia local de este navegador esta llena.");
       return true;
     } catch (error) {
       const message = describeSaveError(error);
@@ -409,7 +420,7 @@
         const errorMessage = lastSaveErrorMessage || "No se pudo completar el guardado.";
         status.textContent = (lastLocalSaveSucceeded
           ? "El modelo qued� conservado en este dispositivo, pero todav�a no aparece en la tienda p�blica. "
-          : "No se pudo confirmar el guardado. El modelo sigue visible en esta pantalla. ") + errorMessage;
+          : "El modelo sigue visible, pero la copia local esta llena; no cierres esta pesta�a hasta confirmar el guardado. ") + errorMessage;
         return;
       }
       createDialog.close();
