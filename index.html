@@ -19,6 +19,8 @@
       <a href="#mujeres">Mujeres</a>
       <a href="#adultos">Adultos</a>
       <a href="#ninos">Niños</a>
+      <a href="#ropa">Ropa</a>
+      <a href="#bazar">Bazar
       <a href="#contacto">Contacto</a>
       <a href="#mi-seleccion" id="selectionNav" hidden>Mi selecci&oacute;n <span id="selectionCount">0</span></a>
     </nav>
@@ -29,17 +31,25 @@
     <section class="hero" id="inicio">
       <div class="hero-copy">
         <span class="eyebrow">ZAPASHUB · URUGUAY</span>
-        <h1>Tu próximo par está acá.</h1>
-        <p>Modelos urbanos para adultos y niños. Elegí el que te gusta y consultanos talle y disponibilidad por WhatsApp o Instagram.</p>
+        <h1>Todo lo que buscás, en un solo lugar.</h1>
+        <p>Zapatillas, ropa y artículos de bazar. Explorá las novedades y consultá por WhatsApp.</p>
         <div class="hero-actions">
           <a href="#mujeres" class="btn btn-light">Ver mujeres</a>
           <a href="#adultos" class="btn btn-ghost">Ver adultos</a>
           <a href="#ninos" class="btn btn-ghost">Ver sección niños</a>
+          <a href="#ropa" class="btn btn-ghost">Ver ropa</a>
+          <a href="#bazar" class="btn btn-ghost">Ver bazar</a>
         </div>
       </div>
       <div class="hero-mark" aria-hidden="true">ZH</div>
     </section>
 
+    <section class="showcase" aria-label="Productos y novedades">
+      <div class="showcase-track" id="showcaseTrack" aria-live="polite"></div>
+      <button class="showcase-arrow showcase-prev" type="button" aria-label="Imagen anterior">‹</button>
+      <button class="showcase-arrow showcase-next" type="button" aria-label="Imagen siguiente">›</button>
+      <div class="showcase-dots" id="showcaseDots"></div>
+    </section>
     <div class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Cargando el catalogo actualizado...</div>
 
     <section class="store-search" aria-label="Buscar calzado">
@@ -125,6 +135,16 @@
       <p class="empty-state" id="kidsEmpty" hidden>Pronto agregaremos modelos para niños. Escribinos para consultar.</p>
     </section>
 
+    <section class="catalog department-section" id="ropa">
+      <div class="section-head section-head-stacked"><div><span class="eyebrow dark-eyebrow">ZAPASHUB ROPA</span><h2>Ropa</h2><p class="section-note">Prendas para deportes, niños y damas.</p></div></div>
+      <div class="department-filters" role="group" aria-label="Filtrar ropa"><button class="chip active" data-department-filter="ropa" data-value="all" type="button" aria-pressed="true">Todo</button><button class="chip" data-department-filter="ropa" data-value="deportes" type="button" aria-pressed="false">Deportes</button><button class="chip" data-department-filter="ropa" data-value="niños" type="button" aria-pressed="false">Niños</button><button class="chip" data-department-filter="ropa" data-value="damas" type="button" aria-pressed="false">Damas</button></div>
+      <div class="grid" id="clothingGrid"></div><p class="empty-state" id="clothingEmpty" hidden>Pronto agregaremos ropa. Consultanos por WhatsApp.</p>
+    </section>
+    <section class="catalog department-section" id="bazar">
+      <div class="section-head section-head-stacked"><div><span class="eyebrow dark-eyebrow">ZAPASHUB BAZAR</span><h2>Bazar</h2><p class="section-note">Tecnología, perfumes, termos, fundas para celulares y mucho más.</p></div></div>
+      <div class="department-filters" role="group" aria-label="Filtrar bazar"><button class="chip active" data-department-filter="bazar" data-value="all" type="button" aria-pressed="true">Todo</button><button class="chip" data-department-filter="bazar" data-value="tecnología" type="button" aria-pressed="false">Tecnología</button><button class="chip" data-department-filter="bazar" data-value="perfumes" type="button" aria-pressed="false">Perfumes</button><button class="chip" data-department-filter="bazar" data-value="termos" type="button" aria-pressed="false">Termos</button><button class="chip" data-department-filter="bazar" data-value="fundas de celulares" type="button" aria-pressed="false">Fundas de celulares</button><button class="chip" data-department-filter="bazar" data-value="otros" type="button" aria-pressed="false">Otros</button></div>
+      <div class="grid" id="bazaarGrid"></div><p class="empty-state" id="bazaarEmpty" hidden>Pronto agregaremos productos de bazar. Consultanos por WhatsApp.</p>
+    </section>
     <section class="catalog selection-section" id="mi-seleccion" hidden>
       <div class="section-head section-head-stacked">
         <div>
