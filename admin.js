@@ -87,7 +87,7 @@
       (String(image.src).startsWith("data:") ? "@integrada:" + index : image.src)).join("\n");
   }
   function categoryOptions(selected) {
-    return [["adult","Adultos"],["women","Mujeres"],["kids","Niños"]].map((entry) =>
+    return [["adult","Adultos"],["women","Mujeres"],["kids","Niños"],["clothing","Ropa"],["bazaar","Bazar"]].map((entry) =>
       '<option value="' + entry[0] + '"' + (selected === entry[0] ? " selected" : "") + '>' + entry[1] + '</option>'
     ).join("");
   }
@@ -106,6 +106,7 @@
       '<label>Nombre del modelo<input data-field="name" value="' + esc(product.name) + '"></label>' +
       '<label>Marca<input data-field="brand" value="' + esc(product.brand) + '"></label>' +
       '<label>Sección<select data-field="category">' + categoryOptions(product.category) + '</select></label>' +
+      '<label>Tipo de producto<input data-field="subcategory" value="' + esc(product.subcategory || "") + '" placeholder="Deportes, Damas, Tecnología…"></label>' +
       '<label>Género<select data-field="gender">' + genderOptions(product.gender) + '</select></label>' +
       '<label>Precio (opcional)<input data-field="price" type="number" min="0" step="1" value="' + esc(product.price == null ? "" : product.price) + '" placeholder="Consultar"></label>' +
       '<label>Talles separados por coma<input data-field="sizes" value="' + esc(sizes) + '" placeholder="34, 35, 36"></label>' +
@@ -182,6 +183,7 @@
       product.name = field("name").value.trim() || "Modelo sin nombre";
       product.brand = field("brand").value.trim() || "Por identificar";
       product.category = field("category").value;
+      product.subcategory = field("subcategory").value.trim();
       product.gender = field("gender").value;
       product.price = field("price").value === "" ? null : Number(field("price").value);
       product.sizes = parseSizes(field("sizes").value);
@@ -457,6 +459,7 @@
         name,
         brand: String(data.get("brand") || "").trim(),
         category,
+        subcategory: String(data.get("subcategory") || "").trim(),
         gender: category === "kids" ? "kids" : category === "women" ? "mujer" : "unisex",
         price: String(data.get("price") || "").trim() === "" ? null : Number(data.get("price")),
         sizes: parseSizes(String(data.get("sizes") || "")),
