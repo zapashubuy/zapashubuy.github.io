@@ -186,15 +186,44 @@
     renderDepartment("bazaar", "bazaarGrid", "bazaarEmpty", departmentFilters.bazar);
   }
   function renderShowcase() {
-    const slides = catalog.filter((p) => p.published).flatMap((product) => imagesOf(product).map((image) => ({product,image})));
+    const published = catalog.filter((product) => product.published && imagesOf(product).some((image) => String(image.src || "").trim()));
+    const prioritized = [
+      ...published.filter((product) => product.featured),
+      ...published.filter((product) => !product.featured)
+    ];
+    const selectedProducts = prioritized.slice(0, 6);
+    const slides = selectedProducts.map((product) => ({ product, image: imagesOf(product)[0] }));
     if (settings.promoEnabled && slides.length) slides.unshift({ ...slides[0], promo: true });
     showcaseIndex %= Math.max(1, slides.length);
     const track = $("#showcaseTrack");
-    if (!slides.length) { track.innerHTML = '<div class="showcase-empty"><span>ZAPASHUB · NOVEDADES</span><h2>Zapatillas, ropa y bazar</h2><p>Fotos de tus productos publicados aparecerán aquí.</p></div>'; $("#showcaseDots").innerHTML = ""; return; }
-    track.innerHTML = slides.map(({product,image,promo},i) => '<article class="showcase-slide' + (i === showcaseIndex ? " active" : "") + '" style="--slide-image:url(&quot;' + escapeHtml(image.src) + '&quot;)" aria-hidden="' + String(i !== showcaseIndex) + '"><div class="showcase-copy"><span>' + escapeHtml(promo ? "OFERTA DESTACADA" : (product.subcategory || "ZAPASHUB")) + '</span><h2>' + escapeHtml(promo ? (settings.promoTitle || "Oferta de la semana") : product.name) + '</h2><p>' + escapeHtml(promo ? (settings.promoText || "") : productPrice(product)) + '</p><button type="button" class="btn btn-light" data-showcase-product="' + escapeHtml(product.id) + '">Ver producto</button></div></article>').join("");
-    $("#showcaseDots").innerHTML = slides.map((_,i) => '<button type="button" class="showcase-dot' + (i === showcaseIndex ? " active" : "") + '" data-showcase-index="' + i + '" aria-label="Mostrar imagen ' + (i+1) + '" aria-current="' + String(i === showcaseIndex) + '"></button>').join("");
+    if (!slides.length) {
+      track.innerHTML = '<div class="showcase-empty"><span>ZAPASHUB · NOVEDADES</span><h2>Zapatillas, ropa y bazar</h2><p>Fotos de tus productos publicados aparecerán aquí.</p></div>';
+      $("#showcaseDots").innerHTML = "";
+      return;
+    }
+    track.innerHTML = slides.map(({ product, image, promo }, i) =>
+      '<article class="showcase-slide' + (i === showcaseIndex ? " active" : "") + '" aria-hidden="' + String(i !== showcaseIndex) + '">' +
+      '<img class="showcase-image" src="' + escapeHtml(image.src) + '" alt="" aria-hidden="true" loading="eager" decoding="async">' +
+      '<div class="showcase-copy"><span>' + escapeHtml(promo ? "OFERTA DESTACADA" : (product.subcategory || "ZAPASHUB")) + '</span><h2>' +
+      escapeHtml(promo ? (settings.promoTitle || "Oferta de la semana") : product.name) + '</h2><p>' +
+      escapeHtml(promo ? (settings.promoText || "") : productPrice(product)) + '</p><button type="button" class="btn btn-light" data-showcase-product="' +
+      escapeHtml(product.id) + '">Ver producto</button></div></article>'
+    ).join("");
+    track.querySelectorAll(".showcase-image").forEach((image) => {
+      image.addEventListener("error", () => image.classList.add("is-unavailable"), { once: true });
+    });
+    $("#showcaseDots").innerHTML = slides.map((_, i) =>
+      '<button type="button" class="showcase-dot' + (i === showcaseIndex ? " active" : "") +
+      '" data-showcase-index="' + i + '" aria-label="Mostrar imagen ' + (i + 1) +
+      '" aria-current="' + String(i === showcaseIndex) + '"></button>'
+    ).join("");
   }
-  function moveShowcase(step) { const total = catalog.filter((p) => p.published).reduce((n,p) => n + imagesOf(p).length, 0) + (settings.promoEnabled && catalog.some((p) => p.published && imagesOf(p).length) ? 1 : 0); if (!total) return; showcaseIndex = (showcaseIndex + step + total) % total; renderShowcase(); }
+    function moveShowcase(step) {
+    const total = $("#showcaseTrack").querySelectorAll(".showcase-slide").length;
+    if (!total) return;
+    showcaseIndex = (showcaseIndex + step + total) % total;
+    renderShowcase();
+  }
   function render() { renderFeatured(); renderWomen(); renderAdults(); renderKids(); renderDepartments(); renderShowcase(); }
 
   function normalizeSearch(value) {
