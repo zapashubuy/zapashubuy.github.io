@@ -136,7 +136,7 @@
     const first = images[0];
     const image = first ? '<img src="' + escapeHtml(first.src) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' : "";
     const badge = product.category === "kids" ? "Niños" : (product.featured ? "Destacada" : "");
-    const sizeText = "Consultá disponibilidad de talles";
+    const sizeText = product.category === "clothing" && product.sizes?.length ? "Talles: " + escapeHtml(product.sizes.join(" · ")) : "Consultá disponibilidad de talles";
     return '<article class="card" id="producto-' + escapeHtml(product.id) + '">' +
       '<button class="card-img" type="button" data-open="' + escapeHtml(product.id) + '" aria-label="Ver ' + escapeHtml(product.name) + '">' +
       image + (badge ? '<span class="badge">' + badge + '</span>' : "") +
@@ -348,7 +348,14 @@
     $("#modalTitle").textContent = currentProduct.name;
     $("#modalPrice").textContent = productPrice(currentProduct);
     $("#modalSizesLabel").textContent = "Los talles se informan por modelo. Consultá disponibilidad antes de confirmar.";
-    $("#modalSize").value = "";
+    const ropa = currentProduct.category === "clothing";
+    const options = ropa && Array.isArray(currentProduct.sizes) ? currentProduct.sizes : [];
+    const input = $("#modalSize");
+    input.inputMode = ropa ? "text" : "numeric";
+    input.placeholder = ropa ? "Escribí tu talle" : "Ej.: 40";
+    input.value = options.length===1 && options[0]==="Único" ? "Único" : "";
+    if(options.length) $("#modalSizesLabel").textContent = "Talles: "+options.join(" · ")+". Confirmá disponibilidad por color.";
+    
     const colorBlock = $("#modalColorBlock");
     if (images.length > 1) {
       colorBlock.hidden = false;
@@ -449,6 +456,11 @@
       const shared = await cloud.readPublicCatalog();
       if (!shared || !Array.isArray(shared.catalog)) throw new Error("El catalogo compartido no contiene una lista de modelos.");
       catalog = shared.catalog;
+      const pdfButton = document.getElementById("revistaVerano");
+      if(pdfButton && window.descargarRevista && catalog.some(p=>p.published && String(p.id).startsWith("verano26-"))){
+        pdfButton.hidden=false;
+        pdfButton.onclick=()=>window.descargarRevista(catalog,pdfButton);
+      }
       settings = shared.settings && typeof shared.settings === "object"
         ? shared.settings
         : (window.ZAPASHUB_SETTINGS || {});
