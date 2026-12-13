@@ -33,6 +33,7 @@ jobs:
           cp cloud.js public/cloud.js
           cp admin.js public/admin.js
           cp admin.html public/admin.html
+          cp -R verano26 public/
           cp index.html public/index.html
           cp script.js public/script.js
           cp style.css public/style.css
