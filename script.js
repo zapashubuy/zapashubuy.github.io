@@ -354,7 +354,7 @@
     input.inputMode = ropa ? "text" : "numeric";
     input.placeholder = ropa ? "Escribí tu talle" : "Ej.: 40";
     input.value = options.length===1 && options[0]==="Único" ? "Único" : "";
-    if(options.length) $("#modalSizesLabel").textContent = "Talles: "+options.join(" · ")+". Confirmá disponibilidad por color.";
+    if(options.length) $("#modalSizesLabel").textContent = "Talles: "+options.join(" · ")+ (currentProduct.id==="moda26-D18" && options.join()==="M,L,XL" ? ". Cintura aprox. del short: M 78 cm, L 84 cm, XL 92 cm." : ". Confirmá disponibilidad por color.");
     
     const colorBlock = $("#modalColorBlock");
     if (images.length > 1) {
@@ -456,11 +456,10 @@
       const shared = await cloud.readPublicCatalog();
       if (!shared || !Array.isArray(shared.catalog)) throw new Error("El catalogo compartido no contiene una lista de modelos.");
       catalog = shared.catalog;
-      const pdfButton = document.getElementById("revistaVerano");
-      if(pdfButton && window.descargarRevista && catalog.some(p=>p.published && String(p.id).startsWith("verano26-"))){
-        pdfButton.hidden=false;
-        pdfButton.onclick=()=>window.descargarRevista(catalog,pdfButton);
-      }
+      document.querySelectorAll("[data-revista]").forEach(button=>{
+        button.hidden=!window.descargarRevista || !catalog.some(p=>p.published && p.category==="clothing" && String(p.subcategory||"").toLowerCase().trim()===button.dataset.revista && p.images?.length);
+        button.onclick=()=>window.descargarRevista(catalog,button);
+      });
       settings = shared.settings && typeof shared.settings === "object"
         ? shared.settings
         : (window.ZAPASHUB_SETTINGS || {});
