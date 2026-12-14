@@ -38,7 +38,7 @@ for(const key of ["readAdminCatalog","readPublicCatalog"]){
  };
 }
 const save=cloud.saveCatalog.bind(cloud);
-cloud.saveCatalog=(items,settings,progress)=>save(items,loaded?{...settings,ropaInicialV4:true,verano26:true,modaVeranoV2:true,modaVeranoV3:true}:settings,progress);
+cloud.saveCatalog=(items,settings,progress)=>save(items,loaded?{...settings,bazarDic12:true,ropaInicialV4:true,verano26:true,modaVeranoV2:true,modaVeranoV3:true}:settings,progress);
 })();
 
 ;
@@ -177,6 +177,7 @@ async function descargarRevista(catalog,button,numero){
   let autoSaveTimer = 0;
   let pendingCloudSaves = 0;
   let saveVersion = 0;
+  let sharedBazarSaved=false;
   let hasPendingLocalChanges = false;
 
   try { hasPendingLocalChanges = localStorage.getItem(PENDING_KEY) === "1"; } catch {}
@@ -184,12 +185,17 @@ async function descargarRevista(catalog,button,numero){
   try {
     const shared = await cloud.readAdminCatalog();
     if (shared) {
+      sharedBazarSaved=!!shared.settings?.bazarDic12;
+      if(sharedBazarSaved)settings.bazarDic12=true;
       if (!hasPendingLocalChanges) {
         if (Array.isArray(shared.catalog)) catalog = shared.catalog;
         if (shared.settings && typeof shared.settings === "object") settings = shared.settings;
       } else {
         if (!settings.ropaInicialV4 && !catalog.some(p=>p.category==="clothing") && Array.isArray(shared.catalog)) {
           catalog.unshift(...shared.catalog.filter(p=>p.category==="clothing" && !catalog.some(q=>q.id===p.id)));
+        }
+        if(Array.isArray(shared.catalog))for(const item of shared.catalog.filter(p=>p.category==="bazaar")){
+          if(!catalog.some(q=>q.id===item.id || (q.category==="bazaar" && q.name===item.name)))catalog.push(item);
         }
         const status = document.getElementById("saveStatus");
         if (status) status.textContent = "Hay cambios pendientes guardados en este dispositivo. Revisalos y presiona Guardar para enviarlos a la tienda.";
@@ -201,6 +207,10 @@ async function descargarRevista(catalog,button,numero){
     if (status) status.textContent = "No se pudo cargar el catálogo de la nube. Revisá la conexión.";
   }
 
+  if(!settings.bazarDic12 && !sharedBazarSaved){
+    const entradas=[{"id":"bazar26-68","name":"Cuatriciclo infantil musical","category":"bazaar","subcategory":"Otros","published":false,"featured":false,"brand":"","source":"admin","gender":"unisex","sizes":[],"price":null,"images":[{"src":"verano26/bazar68.jpg","color":"Rojo y azul"}]},{"id":"bazar26-69","name":"Monopatín infantil de tres ruedas","category":"bazaar","subcategory":"Otros","published":false,"featured":false,"brand":"","source":"admin","gender":"unisex","sizes":[],"price":null,"images":[{"src":"verano26/bazar69.jpg","color":"Varios colores"}]},{"id":"bazar26-70","name":"Triciclo infantil rojo con respaldo","category":"bazaar","subcategory":"Otros","published":false,"featured":false,"brand":"","source":"admin","gender":"unisex","sizes":[],"price":null,"images":[{"src":"verano26/bazar70.jpg","color":"Rojo"}]},{"id":"bazar26-71","name":"Triciclo infantil azul con canasto","category":"bazaar","subcategory":"Otros","published":false,"featured":false,"brand":"","source":"admin","gender":"unisex","sizes":[],"price":null,"images":[{"src":"verano26/bazar71.jpg","color":"Azul"}]},{"id":"bazar26-72","name":"Funda elástica para silla","category":"bazaar","subcategory":"Otros","published":false,"featured":false,"brand":"","source":"admin","gender":"unisex","sizes":[],"price":null,"images":[{"src":"verano26/bazar72.jpg","color":"Gris"}]}];
+    catalog.unshift(...entradas.filter(p=>!catalog.some(q=>q.id===p.id || (q.category==="bazaar" && String(q.name).trim().toLowerCase()===p.name.toLowerCase()))));
+  }
   function load() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
