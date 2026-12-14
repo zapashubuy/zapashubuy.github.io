@@ -58,12 +58,13 @@
         <h2 id="settingsTitle">Oferta y formas de pago</h2>
         <p>Escribí el mensaje de la oferta y, si querés, las formas de pago aceptadas. La oferta se muestra destacada en la tienda.</p>
       </div>
+      <label>WhatsApp de la tienda y revistas<input id="storePhone" type="tel" inputmode="numeric" maxlength="9" pattern="09[0-9]{7}" required value="091049180"></label>
       <label class="admin-setting-toggle"><input id="promoEnabled" type="checkbox"> Mostrar cartel de oferta</label>
       <label>Título de la oferta<input id="promoTitle" type="text" maxlength="70" placeholder="Ej.: Promoción de la semana"></label>
       <label class="wide">Texto de la oferta<textarea id="promoText" rows="3" maxlength="240" placeholder="Escribí la oferta que querés destacar"></textarea></label>
       <label class="wide">Formas de pago (una por línea)<textarea id="paymentMethods" rows="3" placeholder="Agregá solo las opciones que aceptás"></textarea></label>
       <p class="admin-setting-note wide">La portada muestra automáticamente las fotos de todos los productos publicados y una diapositiva para tu oferta. Editá productos, fotos, precios y promoción aquí.</p>
-      <button class="btn btn-solid" id="saveSettings" type="button">Guardar oferta y pagos</button>
+      <button class="btn btn-solid" id="saveSettings" type="button">Guardar WhatsApp, oferta y pagos</button>
     </section>
     <p class="admin-summary" id="adminSummary"></p>
     <div class="admin-pagination" id="adminPagination" aria-label="Páginas de productos">
@@ -105,11 +106,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="cloud-config.js"></script>
   <script src="cloud.js?v=1.11"></script>
-  <script src="verano26/revista.js?v=3"></script>
+  <script src="verano26/revista.js?v=5"></script>
   <script src="admin-auth.js"></script>
   <script src="catalogo.js"></script>
-  <script src="admin.js?v=1.13"></script>
+  <script src="admin.js?v=1.14"></script>
 </body>
 </html>
+
 
 

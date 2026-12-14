@@ -49,6 +49,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {};
       return {
+        storePhone: saved.storePhone || defaults.storePhone || "091049180",
         promoEnabled: saved.promoEnabled ?? defaults.promoEnabled ?? false,
         promoTitle: saved.promoTitle ?? defaults.promoTitle ?? "",
         promoText: saved.promoText ?? defaults.promoText ?? "",
@@ -62,6 +63,8 @@
   }
   function collectSettings() {
     settings = {
+      ...settings,
+      storePhone: $("#storePhone").value.trim(),
       promoEnabled: $("#promoEnabled").checked,
       promoTitle: $("#promoTitle").value.trim(),
       promoText: $("#promoText").value.trim(),
@@ -69,6 +72,7 @@
     };
   }
   function renderSettingsForm() {
+    $("#storePhone").value = settings.storePhone || "091049180";
     $("#promoEnabled").checked = Boolean(settings.promoEnabled);
     $("#promoTitle").value = settings.promoTitle || "";
     $("#promoText").value = settings.promoText || "";
@@ -235,6 +239,7 @@
   let lastSaveErrorMessage = "";
   let lastLocalSaveSucceeded = false;
   async function save(showMessage, redraw = true) {
+    if (!$("#storePhone").reportValidity()) return false;
     collectForm();
     collectSettings();
     const currentSaveVersion = ++saveVersion;
@@ -388,13 +393,13 @@
   $("#adminNext").addEventListener("click", () => { collectForm(); currentPage++; render(); });
   $("#saveCatalog").addEventListener("click", () => save(true));
   $("#saveCatalogBottom").addEventListener("click", () => save(true));
-  ["promoEnabled", "promoTitle", "promoText", "paymentMethods"].forEach((id) => {
+  ["storePhone", "promoEnabled", "promoTitle", "promoText", "paymentMethods"].forEach((id) => {
     const control = $("#" + id);
     control.addEventListener("input", scheduleAutoSave);
     control.addEventListener("change", scheduleAutoSave);
   });
   $("#saveSettings").addEventListener("click", async () => {
-    if (await save(false)) alert("Oferta y formas de pago guardadas para todos los clientes.");
+    if (await save(false)) alert("WhatsApp, oferta y formas de pago guardados para todos los clientes.");
   });
   $("#exportCatalog").addEventListener("click", async () => {
     if (!await save(false)) return;
@@ -511,6 +516,7 @@
   renderSettingsForm();
   render();
 })();
+
 
 
 

@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const WHATSAPP = "59891049180";
+  const phone = () => /^09\d{7}$/.test(settings.storePhone) ? String(settings.storePhone) : "091049180";
   const CATALOG_KEY = "zapashub-catalogo-v1";
   const SELECTION_KEY = "zapashub-selection-v1";
   const SETTINGS_KEY = "zapashub-settings-v1";
@@ -33,6 +33,7 @@
   function loadSettings() {
     const defaults = window.ZAPASHUB_SETTINGS || {};
     return {
+      storePhone: defaults.storePhone,
       promoEnabled: defaults.promoEnabled ?? false,
       promoTitle: defaults.promoTitle ?? "",
       promoText: defaults.promoText ?? "",
@@ -40,6 +41,9 @@
     };
   }
   function renderSettings() {
+    const footerPhone = $("#footerPhone");
+    if(footerPhone){footerPhone.href="https://wa.me/598"+phone().slice(1);footerPhone.textContent="WhatsApp "+phone();}
+    $("#askWhatsApp").textContent = "WhatsApp " + phone();
     const banner = $("#promoBanner");
     const title = String(settings.promoTitle || "").trim();
     const text = String(settings.promoText || "").trim();
@@ -427,7 +431,7 @@
       question ? "Mi pregunta: " + question : "",
       "Enlace directo al modelo y variante: " + directLink
     ].filter(Boolean).join("\n");
-    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    window.open("https://wa.me/" + "598" + phone().slice(1) + "?text=" + encodeURIComponent(text), "_blank", "noopener");
   });
   $("#year").textContent = new Date().getFullYear();
   function openFromProductLink() {
@@ -458,7 +462,7 @@
       catalog = shared.catalog;
       document.querySelectorAll("[data-revista]").forEach(button=>{
         button.hidden=!window.descargarRevista || !catalog.some(p=>p.published && p.category==="clothing" && String(p.subcategory||"").toLowerCase().trim()===button.dataset.revista && p.images?.length);
-        button.onclick=()=>window.descargarRevista(catalog,button);
+        button.onclick=()=>window.descargarRevista(catalog,button,phone());
       });
       settings = shared.settings && typeof shared.settings === "object"
         ? shared.settings
@@ -478,4 +482,5 @@
   loadSharedCatalog();
   if (location.hash.startsWith("#producto-")) window.setTimeout(openFromProductLink, 150);
 })();
+
 
