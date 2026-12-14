@@ -91,6 +91,9 @@ for(const key of ["readAdminCatalog","readPublicCatalog"]){
  const state=await read();
  if(!Array.isArray(state?.catalog))return state;
  loaded=true;
+ if(!state.settings?.ropaInicialV4 && !state.catalog.some(p=>p.category==="clothing")){
+   state.catalog.unshift(...structuredClone(modelos.filter(p=>!state.catalog.some(q=>q.id===p.id))));
+ }
  if(!state.settings?.modaVeranoV2 && !state.catalog.some(p=>String(p.id).startsWith("moda26-"))){
  const names=new Set(state.catalog.filter(p=>p.category==="clothing").map(p=>String(p.name).trim().toLowerCase()));
  const pending=[];
@@ -117,7 +120,7 @@ for(const key of ["readAdminCatalog","readPublicCatalog"]){
  };
 }
 const save=cloud.saveCatalog.bind(cloud);
-cloud.saveCatalog=(items,settings,progress)=>save(items,loaded?{...settings,verano26:true,modaVeranoV2:true,modaVeranoV3:true}:settings,progress);
+cloud.saveCatalog=(items,settings,progress)=>save(items,loaded?{...settings,ropaInicialV4:true,verano26:true,modaVeranoV2:true,modaVeranoV3:true}:settings,progress);
 window.descargarRevista=async function(catalog,button,numero){
  const old=button.textContent;
  button.disabled=true;button.textContent="Preparando revista…";
